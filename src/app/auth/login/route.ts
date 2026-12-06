@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { beginLogin, oidcConfigured, safeReturnTo } from "@/infrastructure/auth/oidc";
+import { beginLogin, safeReturnTo } from "@/infrastructure/auth/oidc";
 import { supabaseConfigured } from "@/infrastructure/auth/supabase";
 import { demoEnabled } from "@/infrastructure/database/db";
 
@@ -14,8 +14,8 @@ export async function GET(req: NextRequest) {
       },
     });
   }
-  // Hosted production: e-mail + password pages backed by Supabase Auth.
-  if (!oidcConfigured() && supabaseConfigured()) {
+  // Hosted production uses the email-code form backed by Supabase Auth.
+  if (supabaseConfigured()) {
     const query = new URLSearchParams({ returnTo });
     if (req.nextUrl.searchParams.get("mode") === "register")
       query.set("mode", "register");

@@ -22,6 +22,8 @@ type AuthResponse = {
 export function authError(data: AuthResponse, status: number) {
   const code = String(data.error_code || data.code || data.error || "");
   const text = String(data.msg || data.message || data.error_description || "");
+  if (code === "otp_expired" || code === "invalid_otp")
+    return "Code invalide ou expiré. Demandez un nouveau code.";
   if (code === "email_not_confirmed" || /not confirmed/i.test(text))
     return "Adresse e-mail non confirmée. Ouvrez le lien reçu par e-mail, ou renvoyez-le.";
   if (code === "invalid_credentials" || code === "invalid_grant" || /invalid login/i.test(text))

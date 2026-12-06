@@ -6,6 +6,7 @@ import { withDatabaseContext } from "../database/context";
 import { isSuperAdminEmail } from "./superadmin";
 import type { Role } from "@/core/permissions";
 const cookieName = "atacuisine_identity";
+const identitySessionSeconds = 24 * 60 * 60;
 function secret() {
   const s = process.env.SESSION_SECRET;
   if (!s || s.length < 32)
@@ -180,9 +181,9 @@ export async function establishIdentity(
     cookieName,
     await signed(
       { sub: id, name, email, role, issuedAtMs: Date.now() },
-      "12h",
+      `${identitySessionSeconds}s`,
     ),
-    { ...cookieOptions, maxAge: 43200 },
+    { ...cookieOptions, maxAge: identitySessionSeconds },
   );
   return id;
 }
