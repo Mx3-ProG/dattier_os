@@ -119,7 +119,7 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION app.home_portal_action(text,jsonb) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.home_portal_action(text,jsonb) TO atacuisine_app;
-INSERT INTO schema_versions(version) VALUES(188) ON CONFLICT DO NOTHING;
+INSERT INTO schema_versions(version) VALUES(192) ON CONFLICT DO NOTHING;
 CREATE FUNCTION app.home_quote_context(rid text,sid text) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=public,pg_temp AS $$
 DECLARE cat jsonb; s jsonb;
 BEGIN

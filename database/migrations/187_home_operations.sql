@@ -115,5 +115,5 @@ BEGIN
  INSERT INTO home_service_prices(restaurant_id,service_id,snapshot,actor) VALUES(NEW.restaurant_id,NEW.id,to_jsonb(NEW),app.user_id()); RETURN NEW;
 END $$;
 CREATE TRIGGER home_trace_price AFTER INSERT OR UPDATE ON home_services FOR EACH ROW EXECUTE FUNCTION app.home_trace_price();
-INSERT INTO schema_versions(version) VALUES(187) ON CONFLICT DO NOTHING;
+INSERT INTO schema_versions(version) VALUES(191) ON CONFLICT DO NOTHING;
 

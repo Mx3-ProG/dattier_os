@@ -39,4 +39,4 @@ REVOKE ALL ON FUNCTION app.home_worker_can_view_beneficiary(text,text) FROM PUBL
 GRANT EXECUTE ON FUNCTION app.home_worker_can_view_beneficiary(text,text) TO atacuisine_app;
 CREATE POLICY home_beneficiaries_assigned_worker ON home_beneficiaries FOR SELECT TO atacuisine_app
   USING(app.home_worker_can_view_beneficiary(id,restaurant_id));
-INSERT INTO schema_versions(version) VALUES(186) ON CONFLICT DO NOTHING;
+INSERT INTO schema_versions(version) VALUES(190) ON CONFLICT DO NOTHING;

@@ -40,7 +40,7 @@ REVOKE ALL ON FUNCTION app.home_support_state(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.home_support_state(text) TO atacuisine_app;
 -- Les deux registres métiers sont append-only pour le rôle applicatif.
 REVOKE INSERT,UPDATE,DELETE ON home_visit_history,home_service_prices FROM atacuisine_app;
-INSERT INTO schema_versions(version) VALUES(190) ON CONFLICT DO NOTHING;
+INSERT INTO schema_versions(version) VALUES(194) ON CONFLICT DO NOTHING;
 ALTER TABLE home_payments ADD COLUMN loyalty_points integer NOT NULL DEFAULT 0;
 CREATE FUNCTION app.home_payment_loyalty() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
 DECLARE cid text; earned_points integer; ref_key text;

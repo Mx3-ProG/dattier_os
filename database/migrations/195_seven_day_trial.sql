@@ -32,4 +32,4 @@ REVOKE ALL ON FUNCTION app.start_organization_trial(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.start_organization_trial(text) TO atacuisine_app;
 
 
-INSERT INTO schema_versions(version) VALUES(195) ON CONFLICT DO NOTHING;
+INSERT INTO schema_versions(version) VALUES(199) ON CONFLICT DO NOTHING;

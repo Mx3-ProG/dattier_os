@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import { Gift, Store } from "lucide-react";
 import { cookies } from "next/headers";
 import { plans, referralCookie } from "@/features/platform/pricing";
+import { activePromotion, trialDays } from "@/features/platform/promotion";
 import { actor } from "@/infrastructure/auth/session";
 import { demoEnabled, getDb } from "@/infrastructure/database/db";
 import { SubscriptionForm } from "@/components/platform/subscription-form";
+
 import "@/components/platform/access.css";
 
 /** Name of the referrer behind the visitor's referral link, if still valid. */
@@ -35,6 +37,10 @@ export default async function Page({ params }: { params: Promise<{ plan: string 
     actor().catch(() => null),
     referrerName(),
   ]);
+  const promo = activePromotion();
+  const days = trialDays();
+  // Pendant l'offre, le paiement Stripe s'ouvre dès la création de l'espace.
+  const cardRequired = !demoEnabled();
 
   const login = `/connexion?returnTo=${encodeURIComponent(`/checkout/${offer.price}`)}`;
   return (
@@ -48,8 +54,25 @@ export default async function Page({ params }: { params: Promise<{ plan: string 
         <aside className="access-hero">
           <span className="access-label">Votre abonnement</span>
           <h1>{offer.title}</h1>
-          <p className="access-price"><strong>{offer.price} €</strong> TTC / mois</p>
-          <p>7 jours gratuits sans carte bancaire, puis 39 € TTC par mois. Payez sur Stripe ou contactez-nous pour activer votre abonnement.</p>
+          {promo ? (
+            <>
+              <p className="access-price">
+                <s>{offer.price} €</s> <strong>{promo.price} €</strong> TTC / mois pendant {promo.months} mois
+              </p>
+              <p className="access-referral" role="status">
+                <Gift size={18} aria-hidden />
+                <span>
+                  Black Friday : code <strong>{promo.code}</strong> à saisir sur Stripe. Offre valable
+                  jusqu’au {promo.lastDay} minuit, puis {offer.price} € TTC / mois. Sans engagement, résiliable à tout moment.
+                </span>
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="access-price"><strong>{offer.price} €</strong> TTC / mois</p>
+              <p>{days} jours d’essai gratuits après confirmation de votre carte. Aucun paiement initial. Sans engagement.</p>
+            </>
+          )}
           <p>{offer.description}</p>
           <p>Premier établissement inclus.</p>
           {referrer && (
@@ -64,13 +87,13 @@ export default async function Page({ params }: { params: Promise<{ plan: string 
             <>
               <span className="access-label">Connecté en tant que {user.name}</span>
               <h2>Créer votre espace professionnel</h2>
-              <p>Créez votre organisation : 7 jours gratuits sans carte, puis 39 € TTC par mois via Stripe ou en nous contactant.</p>
-              <SubscriptionForm plan={offer.price} userName={user.name} userEmail={user.email} />
+              <p>Enregistrez votre carte sur Stripe : 0 € aujourd’hui, sept jours gratuits après confirmation, puis {offer.price} € TTC par mois hors réduction. Vous pouvez résilier avant le premier prélèvement.</p>
+              {cardRequired && !planBillingReady() ? <p>Le paiement est momentanément indisponible.</p> : <SubscriptionForm plan={offer.price} userName={user.name} userEmail={user.email} cardRequired={cardRequired} />}
             </>
           ) : (
             <>
               <span className="access-label">Votre compte</span>
-              <h2>Commencer vos 7 jours gratuits</h2>
+              <h2>{promo ? `Profiter de ${promo.price} € / mois` : `Commencer vos ${days} jours gratuits`}</h2>
               <p>Votre offre sera conservée pendant la connexion.</p>
               <Link className="access-primary" href={demoEnabled() ? login : `${login}&mode=register`}>
                 {demoEnabled() ? "Choisir un profil de démonstration" : "Créer un compte"}

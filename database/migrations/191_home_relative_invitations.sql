@@ -24,4 +24,4 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION app.home_accept_invitation(text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.home_accept_invitation(text,text) TO atacuisine_app;
-INSERT INTO schema_versions(version) VALUES(191) ON CONFLICT DO NOTHING;
+INSERT INTO schema_versions(version) VALUES(195) ON CONFLICT DO NOTHING;

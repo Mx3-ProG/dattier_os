@@ -57,7 +57,7 @@ END $$;
 CREATE TRIGGER home_release_reward AFTER UPDATE ON home_visits FOR EACH ROW EXECUTE FUNCTION app.home_release_reward();
 REVOKE ALL ON FUNCTION app.home_loyalty_state(text),app.home_reward_quote(text,text,text),app.home_redeem_reward(text,text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.home_loyalty_state(text),app.home_reward_quote(text,text,text),app.home_redeem_reward(text,text,text) TO atacuisine_app;
-INSERT INTO schema_versions(version) VALUES(194) ON CONFLICT DO NOTHING;
+INSERT INTO schema_versions(version) VALUES(198) ON CONFLICT DO NOTHING;
 
 CREATE OR REPLACE FUNCTION app.home_book(rid text,p jsonb) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
 DECLARE bid text:=p->>'beneficiaryId'; sid text:=p->>'serviceId'; wid text:=p->>'workerId'; start_at timestamptz:=(p->>'startsAt')::timestamptz; end_at timestamptz:=(p->>'endsAt')::timestamptz; vid text; cfg jsonb; s home_services%ROWTYPE;

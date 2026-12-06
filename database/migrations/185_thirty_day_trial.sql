@@ -53,7 +53,7 @@ END $$;
 REVOKE ALL ON FUNCTION app.cancel_organization_subscription(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.cancel_organization_subscription(text) TO atacuisine_app;
 
-INSERT INTO schema_versions(version) VALUES(185) ON CONFLICT DO NOTHING;
+INSERT INTO schema_versions(version) VALUES(189) ON CONFLICT DO NOTHING;
 
 -- The free trial never requires a payment method.
 CREATE OR REPLACE FUNCTION app.restaurant_card_required(rid text) RETURNS boolean

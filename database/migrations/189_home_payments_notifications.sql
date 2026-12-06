@@ -63,7 +63,7 @@ CREATE FUNCTION app.home_notification_targets(rid text,vid text) RETURNS jsonb L
 $$;
 REVOKE ALL ON FUNCTION app.home_notification_targets(text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.home_notification_targets(text,text) TO atacuisine_worker;
-INSERT INTO schema_versions(version) VALUES(189) ON CONFLICT DO NOTHING;
+INSERT INTO schema_versions(version) VALUES(193) ON CONFLICT DO NOTHING;
 
 GRANT SELECT ON home_visits TO atacuisine_worker;
 CREATE POLICY home_worker_read ON home_visits FOR SELECT TO atacuisine_worker USING(current_setting('app.restaurant_id',true)=restaurant_id);

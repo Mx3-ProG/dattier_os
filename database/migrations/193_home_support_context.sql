@@ -41,7 +41,7 @@ CREATE FUNCTION app.home_support_beneficiary() RETURNS trigger LANGUAGE plpgsql 
  RETURN NEW;
 END $$;
 CREATE TRIGGER home_support_beneficiary BEFORE INSERT OR UPDATE ON customer_support_cases FOR EACH ROW EXECUTE FUNCTION app.home_support_beneficiary();
-INSERT INTO schema_versions(version) VALUES(193) ON CONFLICT DO NOTHING;
+INSERT INTO schema_versions(version) VALUES(197) ON CONFLICT DO NOTHING;
 
 CREATE OR REPLACE FUNCTION app.home_customer_context_action(rid text,p jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
 DECLARE bid text:=p->>'beneficiaryId'; cid text; created text; a text:=p->>'action'; addr text;

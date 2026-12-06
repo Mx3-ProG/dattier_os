@@ -84,7 +84,7 @@ BEGIN
  END IF; RETURN NEW;
 END $$;
 CREATE TRIGGER home_consume_hours BEFORE UPDATE ON home_visits FOR EACH ROW EXECUTE FUNCTION app.home_consume_hours();
-INSERT INTO schema_versions(version) VALUES(192) ON CONFLICT DO NOTHING;
+INSERT INTO schema_versions(version) VALUES(196) ON CONFLICT DO NOTHING;
 
 CREATE POLICY customer_plan_read ON home_plans FOR SELECT TO atacuisine_app USING(EXISTS(SELECT 1 FROM home_subscriptions s WHERE s.plan_id=home_plans.id AND s.restaurant_id=home_plans.restaurant_id));
 CREATE FUNCTION app.home_subscription_context(rid text,bid text,start_at timestamptz) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public,pg_temp AS $$
