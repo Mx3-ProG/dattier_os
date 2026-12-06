@@ -279,6 +279,7 @@ export function PlatformHome() {
                               : `Abonnement mensuel actif${o.billing_period_end ? ` · prochain renouvellement le ${new Date(o.billing_period_end).toLocaleDateString("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" })}` : ""}`}
                       </p>
                     )}
+                    {o.role === "OWNER" && <p><a href={`mailto:contact@studio-os.digital?subject=${encodeURIComponent(`Activation abonnement 39 € TTC — ${o.id}`)}`}>Activer mon abonnement en nous contactant</a></p>}
                     {data.billingReady && o.role === "OWNER" && !o.paid_plan && !["active", "trialing", "past_due"].includes(o.billing_status || "") && (
                       <button type="button" className="access-primary" disabled={busy} onClick={() => void billing("checkout", o.id)}>
                         {o.trial_active ? "Activer mon abonnement · 39 € TTC / mois" : "S’abonner · 39 € TTC / mois"}

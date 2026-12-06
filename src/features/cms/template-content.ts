@@ -97,6 +97,28 @@ export type TemplateContent = {
 };
 
 export const templateContent: Record<string, TemplateContent> = {
+  "home-assistance": {
+    gallery: { kicker: "NOTRE UNIVERS", title: "L’accompagnement en images", intro: "Remplacez cette illustration par les photos de votre agence, avec l’accord des personnes représentées.", images: [{ src: "/cms/templates/home-assistance.svg", alt: "Une maison et ses liens d’entraide" }] },
+    video: { kicker: "L’AGENCE", title: "Présentation de l’équipe", caption: "Vidéo illustrative à remplacer avant activation de cette rubrique.", source: { kind: "file", src: "/cms/assurance/video.mp4", poster: "/cms/templates/home-assistance.svg" } },
+    hero: { kicker: "L’AIDE À DOMICILE", title: "Votre quotidien, *notre attention.*",
+      lead: "Entretien du domicile, repas, démarches et compagnie : un accompagnement humain, adapté à chaque personne et à ses proches.",
+      image: { src: "/cms/templates/home-assistance.svg", alt: "Une maison entourée de liens d’entraide" },
+      primary: { label: "Réserver une prestation", href: "/accompagnement" }, secondary: { label: "Notre accompagnement", href: "/histoire" },
+      badges: [{ icon: "star", label: "Accompagnement humain" }, { icon: "pin", label: "Proches associés" }], sticker: false, floatingText: "À vos côtés" },
+    about: { kicker: "À VOS CÔTÉS", title: "Une aide qui respecte *votre rythme.*",
+      paragraphs: ["L’entretien du logement, la préparation des repas, les démarches et les sorties : présentez ici les services réellement proposés par votre agence.", "L’équipe prépare avec vous chaque intervention et reste votre interlocuteur pour adapter l’accompagnement."],
+      image: { src: "/cms/templates/home-assistance.svg", alt: "L’accompagnement à domicile" }, artCaption: "VOTRE QUOTIDIEN. VOTRE RYTHME.", cta: { label: "Contacter l’équipe", href: "/contact" } },
+    faq: { kicker: "VOTRE ACCOMPAGNEMENT", title: "Des réponses, *simplement.*", items: [
+      { question: "Quelles prestations proposez-vous ?", answer: "Entretien du cadre de vie, préparation des repas, assistance administrative et compagnie : contactez l’agence pour définir les prestations adaptées à votre besoin." },
+      { question: "Comment organiser une intervention ?", answer: "Décrivez votre besoin à l’équipe. Le créneau et l’intervenant sont confirmés après vérification des disponibilités." },
+      { question: "Comment connaître le prix ?", answer: "Le tarif dépend de la prestation, de sa durée et des frais de déplacement éventuels. Demandez un devis personnalisé à l’équipe avant de vous engager." },
+      { question: "Les proches peuvent-ils suivre les visites ?", answer: "L’équipe peut accorder un accès à un proche désigné pour consulter les interventions du bénéficiaire concerné." },
+    ] },
+    cta: { kicker: "FAISONS CONNAISSANCE", title: "Un besoin ponctuel *ou régulier ?*", text: "Présentez votre situation à l’équipe pour préparer un accompagnement adapté.", tone: "light", link: { label: "Demander un devis", href: "/contact" } },
+    reviews: { kicker: "VOTRE CONFIANCE", title: "L’accompagnement *se partage.*", text: "Retrouvez les avis publiés sur la fiche officielle de l’agence.", rateLabel: "Partager mon expérience", viewLabel: "Consulter les avis", sheetLabel: "La fiche de l’agence", cardCaption: "Avis de l’agence" },
+    visit: { kicker: "RENCONTRONS-NOUS", title: "Une équipe *à votre écoute.*", hoursTitle: "Disponibilités de l’agence", hoursNote: "Contactez l’équipe pour confirmer ses horaires et sa zone d’intervention.", cta: { label: "Nous contacter", href: "/contact" }, burger: false },
+    map: { kicker: "NOTRE AGENCE", title: "Un accompagnement de proximité.", buttonLabel: "Rejoindre l’agence", contactKicker: "CONTACT", contactTitle: "Parlez-nous de votre besoin", contactText: "Pour une prestation, un devis ou une question sur votre accompagnement.", emailLabel: "Écrire à l’équipe" },
+  },
   /* ── Restauration ─────────────────────────────────────────────────────── */
   "temps-des-donuts": {
     hero: {

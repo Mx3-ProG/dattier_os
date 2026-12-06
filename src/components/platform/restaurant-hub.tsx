@@ -15,7 +15,7 @@ import { industries } from "@/core/tenant/business";
 import { industryLabels, trades } from "@/features/onboarding/catalog";
 import { type Industry } from "@/features/onboarding/public";
 import { BusinessAdminShell } from "./restaurant-admin-shell";
-import { adaptText } from "@/core/tenant/vocabulary";
+import { adaptText, businessRoleLabel } from "@/core/tenant/vocabulary";
 type Member = { id: string; name: string; email: string; role: string };
 type ShopOrder = {
   order_id: string;
@@ -259,7 +259,7 @@ export function RestaurantHub({
                   </label>
                   <fieldset className="admin-role-options">
                     <legend>Rôles dans cet établissement</legend>
-                    {roleOptions.map((role) => (
+                    {roleOptions.filter(role => activity.industry !== "home_assistance" || !["CHEF", "BARTENDER"].includes(role)).map((role) => (
                       <label className="inline" key={role}>
                         <input
                           type="checkbox"
@@ -272,7 +272,7 @@ export function RestaurantHub({
                             )
                           }
                         />
-                        {role === "WAITER" && activity.industry !== "restaurant" ? "Accueil et vente" : adaptText(roleLabels[role as Role], activity.industry)}
+                        {activity.industry === "home_assistance" ? businessRoleLabel(role as Role, activity.industry) : role === "WAITER" && activity.industry !== "restaurant" ? "Accueil et vente" : adaptText(roleLabels[role as Role], activity.industry)}
                       </label>
                     ))}
                   </fieldset>
@@ -301,7 +301,7 @@ export function RestaurantHub({
                         {m.email} ·{" "}
                         {members
                           .filter((x) => x.id === id)
-                          .map((x) => roleLabels[x.role as Role] ?? x.role)
+                          .map((x) => businessRoleLabel(x.role as Role, activity.industry) ?? x.role)
                           .join(", ")}
                       </p>
                       {(() => {

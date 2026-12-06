@@ -185,6 +185,11 @@ export async function platformPerform(db: DB, user: Actor, raw: unknown) {
       r,
       a.restaurant,
     ]);
+    const trial = await one<{ trial_ends_at: string }>(
+      db,
+      "SELECT app.start_organization_trial($1) AS trial_ends_at",
+      [org],
+    );
     await db.query("UPDATE organizations SET requested_plan=$2 WHERE id=$1", [
       org,
       a.plan,
@@ -194,11 +199,6 @@ export async function platformPerform(db: DB, user: Actor, raw: unknown) {
       [org,user.id,a.requestKey,r,a.discovery.source,a.discovery.detail,JSON.stringify(a.answers)]);
     await saveActivity(db,r,a.activity,a.answers);
     await installFreeTradeTools(db,r,a.activity.industry);
-    const trial = await one<{ trial_ends_at: string }>(
-      db,
-      "SELECT app.start_organization_trial($1) AS trial_ends_at",
-      [org],
-    );
     if (a.referral)
       await db.query("SELECT app.attach_referral($1,$2)", [org, a.referral]);
     await db.query("DELETE FROM onboarding_drafts WHERE profile_id=$1", [user.id]);

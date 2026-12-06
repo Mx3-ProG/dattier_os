@@ -113,6 +113,17 @@ const migrations: [number, string][] = [
   [182, "182_home_assistance_scheduling.sql"],
   [183, "183_home_worker_reports.sql"],
   [184, "184_home_customer_booking.sql"],
+  [185, "185_thirty_day_trial.sql"],
+  [186, "186_home_worker_portal.sql"],
+  [187, "187_home_operations.sql"],
+  [188, "188_home_booking.sql"],
+  [189, "189_home_payments_notifications.sql"],
+  [190, "190_home_customer_context.sql"],
+  [191, "191_home_relative_invitations.sql"],
+  [192, "192_home_engagement.sql"],
+  [193, "193_home_support_context.sql"],
+  [194, "194_home_loyalty_bridge.sql"],
+  [195, "195_seven_day_trial.sql"],
 ];
 /** Applies every additive migration not yet recorded, inside the caller's transaction. */
 export async function applyMigrations(tx: DB) {

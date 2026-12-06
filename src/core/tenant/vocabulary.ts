@@ -8,6 +8,17 @@
  * est rendu tel quel.
  */
 import type { Industry } from "./business";
+import { roleLabels, type Role } from "../permissions";
+
+/** Libellé métier uniquement : ne change jamais les droits du rôle. */
+export function businessRoleLabel(role: Role, industry?: Industry): string {
+  if (industry === "home_assistance") {
+    if (role === "WAITER" || role === "CHEF" || role === "BARTENDER") return "Intervenant à domicile";
+    if (role === "MANAGER") return "Responsable des interventions";
+    if (role === "OWNER") return "Responsable de l’agence";
+  }
+  return roleLabels[role];
+}
 
 type Gender = "m" | "f";
 type Noun = {
@@ -53,6 +64,11 @@ export function businessTerms(industry: Industry | undefined): BusinessTerms {
         caption: "L’ESPRIT STUDIO OS",
       },
     };
+  if (kind === "home_assistance") return {
+    establishment: "service d’aide à domicile",
+    navigation: { team: "Intervenants", customers: "Clients et bénéficiaires", menu: "Prestations", reservations: "Rendez-vous", payroll: "Paie des intervenants" },
+    welcome: { eyebrow: "CHAQUE PERSONNE COMPTE", title: "votre accompagnement au quotidien.", lead: "Les bénéficiaires, les intervenants et les visites, en un regard.", caption: "HOME ASSISTANCE · STUDIO OS" },
+  };
   const [name] = establishment[kind];
   return {
     establishment: name,

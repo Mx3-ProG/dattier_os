@@ -166,3 +166,16 @@ BEGIN
 END $$;
 
 INSERT INTO schema_versions(version) VALUES (41);
+
+-- Restaure les liens des domaines plus récents lors d'un cycle down/up de préproduction.
+DO $$ BEGIN
+ IF to_regclass('public.home_visits') IS NOT NULL THEN
+ ALTER TABLE home_visits ADD COLUMN IF NOT EXISTS invoice_id text;
+ IF NOT EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.home_visits'::regclass AND conname='home_visits_invoice_id_fkey') THEN
+ ALTER TABLE home_visits ADD CONSTRAINT home_visits_invoice_id_fkey FOREIGN KEY(invoice_id) REFERENCES fin_invoices(id);
+ END IF;
+ END IF;
+ IF to_regclass('public.home_payments') IS NOT NULL AND NOT EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid=to_regclass('public.home_payments') AND conname='home_payments_invoice_payment_id_fkey') THEN
+ ALTER TABLE home_payments ADD CONSTRAINT home_payments_invoice_payment_id_fkey FOREIGN KEY(invoice_payment_id) REFERENCES fin_invoice_payments(id);
+ END IF;
+END $$;

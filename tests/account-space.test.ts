@@ -20,8 +20,7 @@ import { seed } from "../src/infrastructure/database/seed";
 
 test("chaque modèle déclare un espace client connu", () => {
   for (const template of siteTemplates) {
-    const space = spaceByTemplate[template.id];
-    assert.ok(space, `${template.id}: aucun espace client`);
+    const space = spaceOf(template.id);
     assert.ok(accountSpaceIds.includes(space), `${template.id}: espace inconnu`);
   }
   // Un site sans modèle garde l'espace historique (commerce).

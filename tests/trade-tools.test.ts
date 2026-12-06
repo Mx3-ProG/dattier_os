@@ -61,7 +61,7 @@ test("catalogue : vingt outils métier gratuits, cinq catégories, définitions 
     const { rows } = await db.query<{ id: string; category_id: string; pricing_mode: string; listed: boolean; sellable: boolean }>(
       "SELECT id,category_id,pricing_mode,listed,sellable FROM addon_products WHERE kind='business' ORDER BY position",
     );
-    assert.equal(rows.length, 20);
+    assert.equal(rows.length, 21);
     assert.deepEqual(rows.map((row) => row.id), tradeTools.map((tool) => tool.id));
     for (const row of rows) {
       const tool = tradeTools.find((entry) => entry.id === row.id)!;

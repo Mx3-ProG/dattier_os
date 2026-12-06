@@ -1,3 +1,8 @@
+import {
+  deliverHomeNotification,
+  settleHomePayment,
+  type HomePaymentEvent,
+} from "../src/features/home-assistance/public";
 import { tick as operationsTick } from "../src/features/ops-security/engine";
 import { nestedDatabase } from "../src/infrastructure/database/nested";
 import { randomUUID } from "node:crypto";
@@ -65,7 +70,28 @@ async function execute(job: Job) {
     { restaurantId: job.restaurant_id, public: true },
     async () => {
       try {
-        if (job.kind === "notification") {
+        if (job.kind === "home_notify" || job.kind === "home_payment") {
+          const homeRun: Run = (fn) =>
+            db.transaction(async (tx) => {
+              await tx.exec("SET LOCAL ROLE atacuisine_worker");
+              return fn(tx);
+            });
+          if (job.kind === "home_notify")
+            await deliverHomeNotification(
+              homeRun,
+              job.restaurant_id,
+              job.id,
+              job.payload,
+            );
+          else
+            await homeRun((tx) =>
+              settleHomePayment(
+                tx,
+                job.restaurant_id,
+                job.payload as unknown as HomePaymentEvent,
+              ),
+            );
+        } else if (job.kind === "notification") {
           await db.query(
             "INSERT INTO notifications(id,restaurant_id,message) VALUES($1,$2,$3) ON CONFLICT(id) DO NOTHING",
             [

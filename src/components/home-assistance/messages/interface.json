@@ -1,0 +1,951 @@
+{
+  "Accompagner chaque personne.": [
+    "Care for every person.",
+    "Acompañar a cada persona.",
+    "Für jeden Menschen da sein.",
+    "Stöd till varje människa."
+  ],
+  "Acompte :": ["Deposit:", "Anticipo:", "Anzahlung:", "Handpenning:"],
+  "Acompte en %": [
+    "Deposit in %",
+    "Anticipo en %",
+    "Anzahlung in %",
+    "Handpenning i %"
+  ],
+  "Acomptes et remboursements": [
+    "Deposits and refunds",
+    "Anticipos y reembolsos",
+    "Anzahlungen und Erstattungen",
+    "Handpenning och återbetalningar"
+  ],
+  "Activité et rentabilité": [
+    "Activity and profitability",
+    "Actividad y rentabilidad",
+    "Aktivität und Rentabilität",
+    "Verksamhet och lönsamhet"
+  ],
+  "Affecter": ["Assign", "Asignar", "Zuweisen", "Tilldela"],
+  "Affecter un intervenant": [
+    "Assign a worker",
+    "Asignar un profesional",
+    "Mitarbeitenden zuweisen",
+    "Tilldela medarbetare"
+  ],
+  "Ajoutez d’abord un bénéficiaire pour organiser une intervention.": [
+    "Add a beneficiary first to arrange a visit.",
+    "Añada primero un beneficiario para organizar una visita.",
+    "Fügen Sie zuerst eine betreute Person hinzu.",
+    "Lägg först till en omsorgstagare för att planera ett besök."
+  ],
+  "Ajoutez votre propre dossier ou celui d’une personne que vous accompagnez.": [
+    "Add your own record or one for a person you support.",
+    "Añada su ficha o la de una persona a la que acompaña.",
+    "Legen Sie Ihre eigene Akte oder die einer betreuten Person an.",
+    "Lägg till din profil eller en profil för någon du hjälper."
+  ],
+  "Archiver ce dossier": [
+    "Archive this record",
+    "Archivar esta ficha",
+    "Diese Akte archivieren",
+    "Arkivera profilen"
+  ],
+  "Arrondi de facturation en minutes": [
+    "Billing rounding in minutes",
+    "Redondeo de facturación en minutos",
+    "Abrechnungsrundung in Minuten",
+    "Avrundning av fakturering i minuter"
+  ],
+  "Aucun créneau disponible ce jour. Essayez un autre jour.": [
+    "No times available on this date. Try another day.",
+    "No hay horarios disponibles este día. Pruebe otro día.",
+    "An diesem Tag sind keine Termine frei. Versuchen Sie einen anderen Tag.",
+    "Inga lediga tider denna dag. Prova en annan dag."
+  ],
+  "Aucun domicile accessible pour le moment.": [
+    "No home details available yet.",
+    "No hay domicilios accesibles por ahora.",
+    "Derzeit sind keine Wohnadressen verfügbar.",
+    "Inga hemadresser tillgängliga ännu."
+  ],
+  "Aucune intervention dans cette vue.": [
+    "No visits in this view.",
+    "No hay visitas en esta vista.",
+    "Keine Einsätze in dieser Ansicht.",
+    "Inga besök i den här vyn."
+  ],
+  "Aucune préférence": [
+    "No preference",
+    "Sin preferencia",
+    "Keine Präferenz",
+    "Ingen preferens"
+  ],
+  "Autoriser": [
+    "Allow access",
+    "Autorizar",
+    "Zugriff erlauben",
+    "Tillåt åtkomst"
+  ],
+  "Bénéficiaire du proche": [
+    "Relative’s beneficiary",
+    "Beneficiario del familiar",
+    "Betreute Person des Angehörigen",
+    "Anhörigens omsorgstagare"
+  ],
+  "Bénéficiaires, intervenants, planning et facturation au même endroit.": [
+    "Beneficiaries, workers, scheduling and billing in one place.",
+    "Beneficiarios, profesionales, planificación y facturación en un lugar.",
+    "Betreute Personen, Team, Planung und Rechnungen an einem Ort.",
+    "Omsorgstagare, medarbetare, planering och fakturering på ett ställe."
+  ],
+  "Capacité hebdomadaire en minutes": [
+    "Weekly capacity in minutes",
+    "Capacidad semanal en minutos",
+    "Wöchentliche Kapazität in Minuten",
+    "Veckokapacitet i minuter"
+  ],
+  "Catalogue et tarifs": [
+    "Catalogue and prices",
+    "Catálogo y tarifas",
+    "Katalog und Preise",
+    "Katalog och priser"
+  ],
+  "Cette demande est examinée par l’agence avant tout effacement.": [
+    "The agency reviews this request before deleting any data.",
+    "La agencia revisa esta solicitud antes de borrar los datos.",
+    "Die Agentur prüft diese Anfrage vor jeder Löschung.",
+    "Verksamheten granskar begäran innan uppgifter raderas."
+  ],
+  "Chaque jour": ["Every day", "Cada día", "Jeden Tag", "Varje dag"],
+  "Chaque semaine": ["Every week", "Cada semana", "Jede Woche", "Varje vecka"],
+  "Client responsable": [
+    "Responsible customer",
+    "Cliente responsable",
+    "Verantwortlicher Kunde",
+    "Ansvarig kund"
+  ],
+  "Commencer": ["Start", "Comenzar", "Beginnen", "Starta"],
+  "Compte rendu complémentaire ou incident": [
+    "Additional report or incident",
+    "Informe adicional o incidencia",
+    "Ergänzender Bericht oder Vorfall",
+    "Kompletterande rapport eller avvikelse"
+  ],
+  "Comptes rendus et incidents": [
+    "Reports and incidents",
+    "Informes e incidencias",
+    "Berichte und Vorfälle",
+    "Rapporter och avvikelser"
+  ],
+  "Compétences (séparées par des virgules)": [
+    "Skills (comma separated)",
+    "Competencias (separadas por comas)",
+    "Kompetenzen (durch Kommas getrennt)",
+    "Kompetenser (kommaseparerade)"
+  ],
+  "Compétences requises": [
+    "Required skills",
+    "Competencias requeridas",
+    "Erforderliche Kompetenzen",
+    "Kompetenskrav"
+  ],
+  "Compétences requises, séparées par des virgules": [
+    "Required skills, comma separated",
+    "Competencias requeridas, separadas por comas",
+    "Erforderliche Kompetenzen, durch Kommas getrennt",
+    "Kompetenskrav, kommaseparerade"
+  ],
+  "Compétences séparées par des virgules": [
+    "Comma separated skills",
+    "Competencias separadas por comas",
+    "Kompetenzen durch Kommas getrennt",
+    "Kommaseparerade kompetenser"
+  ],
+  "Configuration de l’agence": [
+    "Agency settings",
+    "Configuración de la agencia",
+    "Agentureinstellungen",
+    "Verksamhetsinställningar"
+  ],
+  "Confirmer": ["Confirm", "Confirmar", "Bestätigen", "Bekräfta"],
+  "Coût estimé": [
+    "Estimated cost",
+    "Coste estimado",
+    "Geschätzte Kosten",
+    "Beräknad kostnad"
+  ],
+  "Coût horaire en euros": [
+    "Hourly cost in euros",
+    "Coste por hora en euros",
+    "Stundenkosten in Euro",
+    "Timkostnad i euro"
+  ],
+  "Créer le brouillon de facture": [
+    "Create invoice draft",
+    "Crear borrador de factura",
+    "Rechnungsentwurf erstellen",
+    "Skapa fakturautkast"
+  ],
+  "Créez d’abord sa fiche dans Clients.": [
+    "Create their record in Customers first.",
+    "Cree primero su ficha en Clientes.",
+    "Legen Sie zuerst den Kundeneintrag an.",
+    "Skapa först kundprofilen under Kunder."
+  ],
+  "Date recherchée": [
+    "Search date",
+    "Fecha buscada",
+    "Gesuchtes Datum",
+    "Sökdatum"
+  ],
+  "Demander la suppression de ce dossier": [
+    "Request record deletion",
+    "Solicitar la eliminación de esta ficha",
+    "Löschung dieser Akte beantragen",
+    "Begär radering av profilen"
+  ],
+  "Demandes d’absence": [
+    "Absence requests",
+    "Solicitudes de ausencia",
+    "Abwesenheitsanträge",
+    "Ledighetsansökningar"
+  ],
+  "Disponibilités et absences": [
+    "Availability and absences",
+    "Disponibilidad y ausencias",
+    "Verfügbarkeit und Abwesenheiten",
+    "Tillgänglighet och frånvaro"
+  ],
+  "Disponible": ["Available", "Disponible", "Verfügbar", "Tillgänglig"],
+  "Dossiers bénéficiaires": [
+    "Beneficiary records",
+    "Fichas de beneficiarios",
+    "Betreuungsakten",
+    "Omsorgstagarprofiler"
+  ],
+  "Durée minimale en minutes": [
+    "Minimum duration in minutes",
+    "Duración mínima en minutos",
+    "Mindestdauer in Minuten",
+    "Minsta längd i minuter"
+  ],
+  "Durée réalisée en minutes": [
+    "Actual duration in minutes",
+    "Duración realizada en minutos",
+    "Tatsächliche Dauer in Minuten",
+    "Utförd längd i minuter"
+  ],
+  "Début de disponibilité": [
+    "Availability start",
+    "Inicio de disponibilidad",
+    "Beginn der Verfügbarkeit",
+    "Tillgänglighet börjar"
+  ],
+  "Délai de modification client (heures)": [
+    "Customer change deadline (hours)",
+    "Plazo de modificación del cliente (horas)",
+    "Änderungsfrist für Kunden (Stunden)",
+    "Ändringsfrist för kund (timmar)"
+  ],
+  "Déplacement en euros": [
+    "Travel fee in euros",
+    "Desplazamiento en euros",
+    "Anfahrtskosten in Euro",
+    "Reseavgift i euro"
+  ],
+  "E-mail du proche à inviter": [
+    "Relative’s invitation email",
+    "Correo del familiar a invitar",
+    "E-Mail des einzuladenden Angehörigen",
+    "E-post till anhörig som ska bjudas in"
+  ],
+  "Enregistrement effectué.": [
+    "Saved successfully.",
+    "Guardado correctamente.",
+    "Erfolgreich gespeichert.",
+    "Sparat."
+  ],
+  "Enregistrer le rapport": [
+    "Save report",
+    "Guardar informe",
+    "Bericht speichern",
+    "Spara rapport"
+  ],
+  "Envoyer ma demande —": [
+    "Send my request —",
+    "Enviar mi solicitud —",
+    "Anfrage senden —",
+    "Skicka min förfrågan —"
+  ],
+  "Exporter les interventions en CSV": [
+    "Export visits as CSV",
+    "Exportar visitas en CSV",
+    "Einsätze als CSV exportieren",
+    "Exportera besök som CSV"
+  ],
+  "Fin de disponibilité": [
+    "Availability end",
+    "Fin de disponibilidad",
+    "Ende der Verfügbarkeit",
+    "Tillgänglighet slutar"
+  ],
+  "Finances et rapports": [
+    "Finances and reports",
+    "Finanzas e informes",
+    "Finanzen und Berichte",
+    "Ekonomi och rapporter"
+  ],
+  "Franchise de TVA": [
+    "VAT exempt",
+    "Exento de IVA",
+    "Umsatzsteuerbefreit",
+    "Momsbefriad"
+  ],
+  "Fuseau horaire": ["Time zone", "Zona horaria", "Zeitzone", "Tidszon"],
+  "Horaires de l’agence :": [
+    "Agency time zone:",
+    "Zona horaria de la agencia:",
+    "Zeitzone der Agentur:",
+    "Verksamhetens tidszon:"
+  ],
+  "Identifiant du compte proche": [
+    "Relative account identifier",
+    "Identificador de la cuenta del familiar",
+    "Kennung des Angehörigenkontos",
+    "Anhörigkontots ID"
+  ],
+  "Intervenant actif": [
+    "Active worker",
+    "Profesional activo",
+    "Aktiver Mitarbeitender",
+    "Aktiv medarbetare"
+  ],
+  "Intervenant pour le créneau": [
+    "Worker for this time slot",
+    "Profesional para este horario",
+    "Mitarbeitender für diesen Termin",
+    "Medarbetare för tiden"
+  ],
+  "Intervenant préféré": [
+    "Preferred worker",
+    "Profesional preferido",
+    "Bevorzugter Mitarbeitender",
+    "Önskad medarbetare"
+  ],
+  "Intervention": ["Visit", "Intervención", "Einsatz", "Besök"],
+  "Je confirme avoir reçu cet acompte": [
+    "I confirm receipt of this deposit",
+    "Confirmo haber recibido este anticipo",
+    "Ich bestätige den Erhalt dieser Anzahlung",
+    "Jag bekräftar att handpenningen har mottagits"
+  ],
+  "Jour": ["Day", "Día", "Tag", "Dag"],
+  "Jour concerné par la majoration": [
+    "Day subject to surcharge",
+    "Día al que se aplica el recargo",
+    "Tag für den Zuschlag",
+    "Dag med tillägg"
+  ],
+  "Justificatif de conformité": [
+    "Compliance evidence",
+    "Justificante de conformidad",
+    "Konformitätsnachweis",
+    "Underlag för godkännande"
+  ],
+  "La demande sera confirmée par l’équipe. Le montant est recalculé par le serveur lors de l’enregistrement.": [
+    "The team will confirm the request. The final price is checked when saving.",
+    "El equipo confirmará la solicitud. El importe final se comprueba al guardar.",
+    "Das Team bestätigt die Anfrage. Der Endpreis wird beim Speichern geprüft.",
+    "Teamet bekräftar förfrågan. Slutpriset kontrolleras när den sparas."
+  ],
+  "Langues (séparées par des virgules)": [
+    "Languages (comma separated)",
+    "Idiomas (separados por comas)",
+    "Sprachen (durch Kommas getrennt)",
+    "Språk (kommaseparerade)"
+  ],
+  "Le code promotionnel ne s’applique pas à cette prestation.": [
+    "The promotion code does not apply to this service.",
+    "El código promocional no se aplica a este servicio.",
+    "Der Aktionscode gilt nicht für diese Leistung.",
+    "Kampanjkoden gäller inte den här tjänsten."
+  ],
+  "Le coût estimé utilise le coût horaire actuel de l’intervenant et les durées validées.": [
+    "Estimated cost uses the worker’s current hourly cost and validated durations.",
+    "El coste estimado utiliza el coste por hora actual del profesional y las duraciones validadas.",
+    "Die Kostenschätzung verwendet aktuelle Stundenkosten und bestätigte Dauern.",
+    "Den beräknade kostnaden använder aktuell timkostnad och godkända tider."
+  ],
+  "Les demandes en ligne sont désactivées. Contactez l’agence.": [
+    "Online requests are disabled. Contact the agency.",
+    "Las solicitudes en línea están desactivadas. Contacte con la agencia.",
+    "Online-Anfragen sind deaktiviert. Kontaktieren Sie die Agentur.",
+    "Onlineförfrågningar är avstängda. Kontakta verksamheten."
+  ],
+  "Les indicateurs portent sur les dossiers chargés (200 au maximum par liste).": [
+    "These indicators cover loaded records (up to 200 per list).",
+    "Estos indicadores abarcan las fichas cargadas (hasta 200 por lista).",
+    "Diese Kennzahlen betreffen geladene Einträge (bis zu 200 pro Liste).",
+    "Nyckeltalen gäller inlästa profiler (högst 200 per lista)."
+  ],
+  "L’activité en un regard": [
+    "Activity at a glance",
+    "La actividad de un vistazo",
+    "Aktivität auf einen Blick",
+    "Verksamheten i korthet"
+  ],
+  "Majoration selon le jour": [
+    "Day-based surcharge",
+    "Recargo según el día",
+    "Tagesabhängiger Zuschlag",
+    "Dagsbaserat tillägg"
+  ],
+  "Marge estimée": [
+    "Estimated margin",
+    "Margen estimado",
+    "Geschätzte Marge",
+    "Beräknad marginal"
+  ],
+  "Membre de l’équipe": [
+    "Team member",
+    "Miembro del equipo",
+    "Teammitglied",
+    "Teammedlem"
+  ],
+  "Modifications possibles jusqu’à": [
+    "Changes allowed until",
+    "Se permiten cambios hasta",
+    "Änderungen möglich bis",
+    "Ändringar möjliga fram till"
+  ],
+  "Modifier cette intervention": [
+    "Change this visit",
+    "Modificar esta intervención",
+    "Diesen Einsatz ändern",
+    "Ändra besöket"
+  ],
+  "Mois à facturer": [
+    "Billing month",
+    "Mes a facturar",
+    "Abrechnungsmonat",
+    "Faktureringsmånad"
+  ],
+  "Montant prévu :": [
+    "Expected amount:",
+    "Importe previsto:",
+    "Geplanter Betrag:",
+    "Beräknat belopp:"
+  ],
+  "Montant validé": [
+    "Validated amount",
+    "Importe validado",
+    "Bestätigter Betrag",
+    "Godkänt belopp"
+  ],
+  "Montants validés :": [
+    "Validated amounts:",
+    "Importes validados:",
+    "Bestätigte Beträge:",
+    "Godkända belopp:"
+  ],
+  "Moyen d’encaissement": [
+    "Payment method",
+    "Medio de cobro",
+    "Zahlungsmethode",
+    "Betalningssätt"
+  ],
+  "Nom de la prestation": [
+    "Service name",
+    "Nombre del servicio",
+    "Leistungsname",
+    "Tjänstens namn"
+  ],
+  "Nom de la règle": [
+    "Rule name",
+    "Nombre de la regla",
+    "Regelname",
+    "Regelns namn"
+  ],
+  "Nombre de visites": [
+    "Number of visits",
+    "Número de visitas",
+    "Anzahl der Einsätze",
+    "Antal besök"
+  ],
+  "Nouvelle fin": [
+    "New end time",
+    "Nueva hora de fin",
+    "Neues Ende",
+    "Ny sluttid"
+  ],
+  "Ordre d’application": [
+    "Application order",
+    "Orden de aplicación",
+    "Anwendungsreihenfolge",
+    "Tillämpningsordning"
+  ],
+  "Ouvrir la gestion du support": [
+    "Open support management",
+    "Abrir la gestión del soporte",
+    "Supportverwaltung öffnen",
+    "Öppna supporthantering"
+  ],
+  "Ouvrir mon espace personnel": [
+    "Open my personal area",
+    "Abrir mi espacio personal",
+    "Meinen Bereich öffnen",
+    "Öppna mitt personliga område"
+  ],
+  "Partager le compte rendu avec le client (les incidents restent privés)": [
+    "Share the report with the customer (incidents remain private)",
+    "Compartir el informe con el cliente (las incidencias siguen siendo privadas)",
+    "Bericht mit dem Kunden teilen (Vorfälle bleiben privat)",
+    "Dela rapporten med kunden (avvikelser förblir privata)"
+  ],
+  "Planifier": ["Schedule", "Planificar", "Planen", "Planera"],
+  "Planifier une intervention": [
+    "Schedule a visit",
+    "Planificar una visita",
+    "Einsatz planen",
+    "Planera ett besök"
+  ],
+  "Point d’attention": [
+    "Concern",
+    "Punto de atención",
+    "Hinweis",
+    "Observationspunkt"
+  ],
+  "Pourcentage": ["Percentage", "Porcentaje", "Prozentsatz", "Procent"],
+  "Prestation active": [
+    "Active service",
+    "Servicio activo",
+    "Aktive Leistung",
+    "Aktiv tjänst"
+  ],
+  "Prestation recherchée": [
+    "Requested service",
+    "Servicio buscado",
+    "Gesuchte Leistung",
+    "Sökt tjänst"
+  ],
+  "Promotions et majorations": [
+    "Discounts and surcharges",
+    "Descuentos y recargos",
+    "Rabatte und Zuschläge",
+    "Rabatter och tillägg"
+  ],
+  "Préavis de réservation (heures)": [
+    "Booking notice (hours)",
+    "Antelación de reserva (horas)",
+    "Buchungsvorlauf (Stunden)",
+    "Bokningsfrist (timmar)"
+  ],
+  "Précision (facultative)": [
+    "Details (optional)",
+    "Detalle (opcional)",
+    "Angaben (optional)",
+    "Detaljer (valfritt)"
+  ],
+  "Préférences, adresses et contact": [
+    "Preferences, addresses and contact",
+    "Preferencias, direcciones y contacto",
+    "Wünsche, Adressen und Kontakt",
+    "Önskemål, adresser och kontakt"
+  ],
+  "Préparer les brouillons": [
+    "Prepare drafts",
+    "Preparar borradores",
+    "Entwürfe vorbereiten",
+    "Förbered utkast"
+  ],
+  "Période des interventions": [
+    "Visit period",
+    "Periodo de las visitas",
+    "Einsatzzeitraum",
+    "Besöksperiod"
+  ],
+  "Rapprocher avec la facture émise": [
+    "Match to issued invoice",
+    "Conciliar con la factura emitida",
+    "Mit ausgestellter Rechnung abgleichen",
+    "Matcha mot utfärdad faktura"
+  ],
+  "Regroupe les visites terminées et validées du mois dans une facture par client (100 lignes au maximum par facture). Vérifiez-les dans Factures clients avant émission.": [
+    "Group the month’s completed and validated visits into an invoice per customer (up to 100 lines per invoice). Review drafts in Customer invoices before issuing.",
+    "Agrupa las visitas del mes finalizadas y validadas en una factura por cliente (hasta 100 líneas por factura). Revise los borradores antes de emitirlos.",
+    "Fasst abgeschlossene und bestätigte Monatseinsätze je Kunde zusammen (bis zu 100 Zeilen je Rechnung). Prüfen Sie die Entwürfe vor der Ausstellung.",
+    "Samlar månadens avslutade och godkända besök i en faktura per kund (högst 100 rader per faktura). Granska utkasten före utfärdandet."
+  ],
+  "Rembourser l’acompte": [
+    "Refund deposit",
+    "Reembolsar el anticipo",
+    "Anzahlung erstatten",
+    "Återbetala handpenning"
+  ],
+  "Remise automatique": [
+    "Automatic discount",
+    "Descuento automático",
+    "Automatischer Rabatt",
+    "Automatisk rabatt"
+  ],
+  "Reporter": ["Reschedule", "Cambiar fecha", "Verschieben", "Boka om"],
+  "Rubriques Home Assistance": [
+    "Home Assistance sections",
+    "Secciones Home Assistance",
+    "Home-Assistance-Bereiche",
+    "Home Assistance-avsnitt"
+  ],
+  "Récurrence": ["Recurrence", "Recurrencia", "Wiederholung", "Upprepning"],
+  "Référence et justification de conformité": [
+    "Compliance reference and evidence",
+    "Referencia y justificante de conformidad",
+    "Referenz und Konformitätsnachweis",
+    "Referens och underlag för godkännande"
+  ],
+  "Révoquer": [
+    "Revoke access",
+    "Revocar acceso",
+    "Zugriff widerrufen",
+    "Återkalla åtkomst"
+  ],
+  "Suivi des notifications": [
+    "Notification delivery",
+    "Seguimiento de notificaciones",
+    "Benachrichtigungsversand",
+    "Aviseringsleverans"
+  ],
+  "Support et demandes de données": [
+    "Support and data requests",
+    "Soporte y solicitudes de datos",
+    "Support und Datenanfragen",
+    "Support och dataförfrågningar"
+  ],
+  "Supprimer la plage": [
+    "Remove this time window",
+    "Eliminar esta franja",
+    "Zeitfenster entfernen",
+    "Ta bort tidsperioden"
+  ],
+  "TVA en %": ["VAT in %", "IVA en %", "Umsatzsteuer in %", "Moms i %"],
+  "Tarif horaire en euros": [
+    "Hourly rate in euros",
+    "Tarifa por hora en euros",
+    "Stundensatz in Euro",
+    "Timpris i euro"
+  ],
+  "Tarif saisi TTC": [
+    "Entered rate includes tax",
+    "Tarifa introducida con impuestos",
+    "Eingegebener Preis einschließlich Steuer",
+    "Angivet pris inkluderar moms"
+  ],
+  "Taux de TVA": ["VAT rate", "Tipo de IVA", "Umsatzsteuersatz", "Momssats"],
+  "Taux de TVA du mois": [
+    "Monthly VAT rate",
+    "Tipo de IVA del mes",
+    "Umsatzsteuersatz des Monats",
+    "Månadens momssats"
+  ],
+  "Temps entre deux interventions (minutes)": [
+    "Time between visits (minutes)",
+    "Tiempo entre visitas (minutos)",
+    "Zeit zwischen Einsätzen (Minuten)",
+    "Tid mellan besök (minuter)"
+  ],
+  "Terminer": ["Complete", "Finalizar", "Abschließen", "Avsluta"],
+  "Total :": ["Total:", "Total:", "Gesamt:", "Totalt:"],
+  "Type de créneau": [
+    "Time slot type",
+    "Tipo de franja",
+    "Art des Zeitfensters",
+    "Typ av tidsperiod"
+  ],
+  "Type de signalement": [
+    "Report type",
+    "Tipo de aviso",
+    "Art der Meldung",
+    "Typ av rapport"
+  ],
+  "Une fois": ["Once", "Una vez", "Einmalig", "En gång"],
+  "Valider la conformité": [
+    "Approve compliance",
+    "Validar conformidad",
+    "Konformität bestätigen",
+    "Godkänn underlag"
+  ],
+  "Valider la durée": [
+    "Validate duration",
+    "Validar duración",
+    "Dauer bestätigen",
+    "Godkänn tiden"
+  ],
+  "Visites": ["Visits", "Visitas", "Besuche", "Besök"],
+  "Voir les créneaux": [
+    "View time slots",
+    "Ver horarios",
+    "Termine anzeigen",
+    "Visa tider"
+  ],
+  "Vue du planning": [
+    "Schedule view",
+    "Vista de planificación",
+    "Planungsansicht",
+    "Schemaläggningsvy"
+  ],
+  "Vérification réglementaire nécessaire": [
+    "Regulatory verification required",
+    "Se requiere verificación normativa",
+    "Regulatorische Prüfung erforderlich",
+    "Kontroll av behörighet krävs"
+  ],
+  "Zone": ["Area", "Zona", "Gebiet", "Område"],
+  "Zone desservie": [
+    "Service area",
+    "Zona atendida",
+    "Einsatzgebiet",
+    "Serviceområde"
+  ],
+  "Zone d’intervention": [
+    "Visit area",
+    "Zona de intervención",
+    "Einsatzgebiet",
+    "Besöksområde"
+  ],
+  "dont TVA": [
+    "including VAT",
+    "incluido IVA",
+    "davon Umsatzsteuer",
+    "varav moms"
+  ],
+  "dossier bénéficiaire": [
+    "beneficiary record",
+    "ficha del beneficiario",
+    "Betreuungsakte",
+    "omsorgstagarprofil"
+  ],
+  "heures avant le début.": [
+    "hours before the start.",
+    "horas antes del inicio.",
+    "Stunden vor Beginn.",
+    "timmar före start."
+  ],
+  "min validées": [
+    "validated minutes",
+    "minutos validados",
+    "bestätigte Minuten",
+    "godkända minuter"
+  ],
+  "minutes de prestation ·": [
+    "service minutes ·",
+    "minutos de servicio ·",
+    "Leistungsminuten ·",
+    "tjänsteminuter ·"
+  ],
+  "minutes facturées": [
+    "billed minutes",
+    "minutos facturados",
+    "berechnete Minuten",
+    "fakturerade minuter"
+  ],
+  "sur 3 —": ["of 3 —", "de 3 —", "von 3 —", "av 3 —"],
+  "· Solde :": ["· Balance:", "· Saldo:", "· Restbetrag:", "· Resterande:"],
+  "À affecter": [
+    "Awaiting assignment",
+    "Por asignar",
+    "Zuweisung ausstehend",
+    "Väntar på tilldelning"
+  ],
+  "Équipe et capacité": [
+    "Team and capacity",
+    "Equipo y capacidad",
+    "Team und Kapazität",
+    "Team och kapacitet"
+  ],
+  "Étape": ["Step", "Paso", "Schritt", "Steg"],
+  "— Durée validée :": [
+    "— Validated duration:",
+    "— Duración validada:",
+    "— Bestätigte Dauer:",
+    "— Godkänd längd:"
+  ],
+  "Mes points et récompenses": [
+    "My points and rewards",
+    "Mis puntos y recompensas",
+    "Meine Punkte und Prämien",
+    "Mina poäng och belöningar"
+  ],
+  "points disponibles": [
+    "available points",
+    "puntos disponibles",
+    "verfügbare Punkte",
+    "tillgängliga poäng"
+  ],
+  "Adhérer au programme de fidélité": [
+    "Join the loyalty programme",
+    "Unirse al programa de fidelidad",
+    "Am Treueprogramm teilnehmen",
+    "Gå med i lojalitetsprogrammet"
+  ],
+  "Échanger mes points": [
+    "Redeem my points",
+    "Canjear mis puntos",
+    "Meine Punkte einlösen",
+    "Lös in mina poäng"
+  ],
+  "Historique des points": [
+    "Points history",
+    "Historial de puntos",
+    "Punkteverlauf",
+    "Poänghistorik"
+  ],
+  "Utilisez votre code dans le champ « Code promotionnel » lors de la réservation.": [
+    "Enter your code in the promotion code field when booking.",
+    "Introduzca su código en el campo de código promocional al reservar.",
+    "Geben Sie Ihren Code bei der Buchung im Aktionscode-Feld ein.",
+    "Ange din kod i fältet för kampanjkod när du bokar."
+  ],
+  "Forfaits d’accompagnement": [
+    "Support packages",
+    "Planes de acompañamiento",
+    "Betreuungspakete",
+    "Stödpaket"
+  ],
+  "Créer le forfait": [
+    "Create package",
+    "Crear el plan",
+    "Paket erstellen",
+    "Skapa paket"
+  ],
+  "Nom du forfait": [
+    "Package name",
+    "Nombre del plan",
+    "Paketname",
+    "Paketnamn"
+  ],
+  "Prix du forfait en euros": [
+    "Package price in euros",
+    "Precio del plan en euros",
+    "Paketpreis in Euro",
+    "Paketpris i euro"
+  ],
+  "Minutes incluses par semaine": [
+    "Minutes included per week",
+    "Minutos incluidos por semana",
+    "Enthaltene Minuten pro Woche",
+    "Inkluderade minuter per vecka"
+  ],
+  "Conditions commerciales vérifiées": [
+    "Commercial terms verified",
+    "Condiciones comerciales verificadas",
+    "Geschäftsbedingungen geprüft",
+    "Affärsvillkor kontrollerade"
+  ],
+  "Enregistrer la souscription": [
+    "Record subscription",
+    "Registrar la suscripción",
+    "Abonnement erfassen",
+    "Registrera abonnemang"
+  ],
+  "Forfait actif": [
+    "Active package",
+    "Plan activo",
+    "Aktives Paket",
+    "Aktivt paket"
+  ],
+  "Début de validité": [
+    "Valid from",
+    "Válido desde",
+    "Gültig ab",
+    "Giltig från"
+  ],
+  "Fin de validité": [
+    "Valid until",
+    "Válido hasta",
+    "Gültig bis",
+    "Giltig till"
+  ],
+  "Arrêter ce forfait": [
+    "End this package",
+    "Finalizar este plan",
+    "Dieses Paket beenden",
+    "Avsluta paketet"
+  ],
+  "Mes notifications": [
+    "My notifications",
+    "Mis notificaciones",
+    "Meine Benachrichtigungen",
+    "Mina aviseringar"
+  ],
+  "Tout marquer comme lu": [
+    "Mark all as read",
+    "Marcar todo como leído",
+    "Alle als gelesen markieren",
+    "Markera alla som lästa"
+  ],
+  "Préférences de notification": [
+    "Notification preferences",
+    "Preferencias de notificación",
+    "Benachrichtigungseinstellungen",
+    "Aviseringsinställningar"
+  ],
+  "Recevoir les e-mails de suivi": [
+    "Receive visit updates by email",
+    "Recibir seguimiento por correo",
+    "E-Mails zum Verlauf erhalten",
+    "Få uppdateringar via e-post"
+  ],
+  "Recevoir les rappels avant intervention": [
+    "Receive visit reminders",
+    "Recibir recordatorios de visitas",
+    "Erinnerungen vor Einsätzen erhalten",
+    "Få påminnelser inför besök"
+  ],
+  "Mes forfaits": ["My packages", "Mis planes", "Meine Pakete", "Mina paket"],
+  "Mes échanges avec l’équipe": [
+    "My conversations with the team",
+    "Mis conversaciones con el equipo",
+    "Mein Austausch mit dem Team",
+    "Mina samtal med teamet"
+  ],
+  "Envoyer ma réponse": [
+    "Send my reply",
+    "Enviar mi respuesta",
+    "Meine Antwort senden",
+    "Skicka mitt svar"
+  ],
+  "Répondre au client": [
+    "Reply to customer",
+    "Responder al cliente",
+    "Dem Kunden antworten",
+    "Svara kunden"
+  ],
+  "Réponse visible par le client": [
+    "Reply visible to customer",
+    "Respuesta visible para el cliente",
+    "Für den Kunden sichtbare Antwort",
+    "Svar som kunden kan se"
+  ],
+  "Résolution partagée avec le client": [
+    "Resolution shared with customer",
+    "Resolución compartida con el cliente",
+    "Mit dem Kunden geteilte Lösung",
+    "Lösning som delas med kunden"
+  ],
+  "Mettre à jour le dossier": [
+    "Update case",
+    "Actualizar el caso",
+    "Fall aktualisieren",
+    "Uppdatera ärendet"
+  ],
+  "Exporter les données de mon espace": [
+    "Export my account data",
+    "Exportar los datos de mi espacio",
+    "Daten meines Bereichs exportieren",
+    "Exportera uppgifterna i mitt konto"
+  ],
+  "Reprogrammer l’envoi": [
+    "Reschedule delivery",
+    "Reprogramar el envío",
+    "Versand erneut planen",
+    "Schemalägg sändningen igen"
+  ]
+}

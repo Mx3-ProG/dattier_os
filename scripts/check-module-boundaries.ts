@@ -8,6 +8,7 @@ const allowlistPath = path.resolve(process.cwd(), "tests/fixtures/module-boundar
 // n'est accessible de l'extérieur que via ces sous-chemins. Un module sans
 // public.ts reste pleinement accessible (grandfathered) en attendant sa façade.
 const publicSurfaces: Record<string, Set<string>> = {
+  "home-assistance": new Set(["public", "events"]),
   orders: new Set(["public", "navigation", "events"]),
   finance: new Set(["public", "navigation", "events"]),
   loyalty: new Set(["public", "navigation"]),

@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Snapshot } from "@/shared/types";
 import { money, dateTime } from "@/domain/shared/units";
-import { roleLabels } from "@/core/permissions";
+import { businessRoleLabel } from "@/core/tenant/vocabulary";
 import { Button } from "./ui/button";
 import { Form, Modal, Badge, type Act, type Field } from "./forms";
 import { QrButton } from "./qr/qr-portfolio";
@@ -551,7 +551,7 @@ export function Management({
                 <div>
                   <h3>{p.name}</h3>
                   <small>
-                    {roleLabels[p.role]}
+                    {businessRoleLabel(p.role, data.restaurant.industry)}
                     {data.demo ? " · profil fictif" : ""}
                   </small>
                 </div>

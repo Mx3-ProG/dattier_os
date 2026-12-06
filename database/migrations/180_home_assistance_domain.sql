@@ -9,6 +9,7 @@ CREATE TABLE public.home_beneficiaries (
   archived_at timestamptz,
   UNIQUE(id,restaurant_id)
 );
+CREATE INDEX home_beneficiaries_restaurant ON public.home_beneficiaries(restaurant_id);
 CREATE FUNCTION app.home_beneficiary_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM customers c WHERE c.id=NEW.customer_id AND c.restaurant_id=NEW.restaurant_id) THEN
@@ -34,6 +35,7 @@ CREATE TABLE public.home_relative_grants (
   FOREIGN KEY (beneficiary_id,restaurant_id) REFERENCES public.home_beneficiaries(id,restaurant_id)
 );
 CREATE UNIQUE INDEX home_relative_grant_active ON public.home_relative_grants(beneficiary_id,profile_id) WHERE revoked_at IS NULL;
+CREATE INDEX home_relative_grants_restaurant ON public.home_relative_grants(restaurant_id);
 CREATE TABLE public.home_workers (
   id text PRIMARY KEY DEFAULT gen_random_uuid()::text,
   restaurant_id text NOT NULL REFERENCES public.restaurants(id),

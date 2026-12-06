@@ -115,6 +115,7 @@ export const spaceByTemplate: Record<string, AccountSpaceId> = {
   // Formation
   ecole: "learner",
   // Services
+  "home-assistance": "services",
   coiffeur: "services",
   chantier: "services",
   loft: "services",
@@ -125,6 +126,8 @@ export const spaceByTemplate: Record<string, AccountSpaceId> = {
   // Cuisinera
   sushi: "commerce",
   gastronomique: "commerce",
+  // Donut shop
+  "temps-des-donuts": "commerce",
 };
 
 export const spaceOf = (templateId: string | undefined): AccountSpaceId =>

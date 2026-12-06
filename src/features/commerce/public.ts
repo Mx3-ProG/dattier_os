@@ -18,3 +18,6 @@ export * from "./schema";
 // engagement-demo est chargé dynamiquement par l'API de démo ; on l'expose
 // néanmoins pour garder une surface unique.
 export * from "./engagement-demo";
+
+export { loyaltyForHome, rewardForHomeBooking } from "./home-loyalty";
+export type { HomeLoyalty } from "./home-loyalty";

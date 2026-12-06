@@ -77,6 +77,7 @@ export const presentationSchema = z.object({
     "manuscrit",
     "assurance",
     "temps-des-donuts",
+    "home-assistance",
     "patisserie",
     "streetfood",
     "compta",

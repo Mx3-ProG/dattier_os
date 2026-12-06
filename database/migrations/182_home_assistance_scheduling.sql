@@ -13,6 +13,7 @@ CREATE TABLE public.home_services (
   active boolean NOT NULL DEFAULT true,
   UNIQUE(id,restaurant_id)
 );
+CREATE INDEX home_services_restaurant ON public.home_services(restaurant_id);
 CREATE TABLE public.home_worker_availability (
   id text PRIMARY KEY DEFAULT gen_random_uuid()::text,
   restaurant_id text NOT NULL REFERENCES restaurants(id),

@@ -5,6 +5,11 @@ DO $$ BEGIN
     RAISE EXCEPTION 'Retour arrière refusé : des factures clients existent.';
   END IF;
 END $$;
+-- La migration 182 a ajouté une clé étrangère depuis home_visits : on la retire
+-- d'abord, sinon le DROP TABLE ci-dessous est refusé.
+ALTER TABLE home_visits DROP CONSTRAINT IF EXISTS home_visits_invoice_id_fkey;
+ALTER TABLE home_visits DROP COLUMN IF EXISTS invoice_id;
+
 CREATE OR REPLACE FUNCTION app.fin_reverse_event(rid text,key text,reason text) RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
 DECLARE origin fin_entries; lines jsonb; total integer:=0;
 BEGIN
@@ -22,6 +27,11 @@ BEGIN
     total:=total+1;
   END LOOP;
   RETURN total;
+END $$;
+DO $$ BEGIN
+ IF to_regclass('public.home_payments') IS NOT NULL THEN
+ ALTER TABLE home_payments DROP CONSTRAINT IF EXISTS home_payments_invoice_payment_id_fkey;
+ END IF;
 END $$;
 DROP TABLE fin_invoice_payments;
 DROP TABLE fin_invoice_lines;

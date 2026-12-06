@@ -40,8 +40,8 @@ test("abonnement Stripe : activation, impayé, résiliation, droits réservés a
     await assert.rejects(as("plan-owner", (tx) => tx.query("SELECT app.plan_reconcile($1,'cus_1','sub_1','active',now(),false,true)", [organization])), /permission denied/);
 
     const cardRequired = async () => (await as("plan-owner", (tx) => tx.query<{ required: boolean }>("SELECT app.restaurant_card_required($1) AS required", [restaurant]))).rows[0].required;
-    // Trial without a registered card: the workspace waits for the card.
-    assert.equal(await cardRequired(), true);
+    // The seven-day trial is accessible without registering a card.
+    assert.equal(await cardRequired(), false);
     await billing("SELECT app.plan_reconcile($1,'cus_1','sub_1','trialing',now()+interval '3 days',false,true)", [organization]);
     assert.equal(await cardRequired(), false);
     assert.equal((await paid()).plan, 39);
@@ -68,7 +68,8 @@ test("abonnement Stripe : activation, impayé, résiliation, droits réservés a
     await billing("SELECT app.plan_reconcile($1,'cus_1','sub_1','canceled',NULL,false,true)", [organization]);
     assert.equal((await paid()).plan, 0);
     assert.ok((await paid()).cancelled_at);
-    assert.equal(await plan(), 0);
+    // Cancelled tenants expose no private plan row to the application role.
+    assert.equal(await plan(), null);
     await billing("SELECT app.plan_reconcile($1,'cus_1','sub_2','active',now()+interval '30 days',false,true)", [organization]);
     assert.deepEqual([(await paid()).plan, (await paid()).cancelled_at], [39, null]);
     assert.equal(await plan(), 39);

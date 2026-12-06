@@ -51,7 +51,7 @@ import {
   GraduationCap,
   QrCode,
 } from "lucide-react";
-import { roleLabels } from "@/core/permissions";
+import { businessRoleLabel } from "@/core/tenant/vocabulary";
 import type { Snapshot } from "@/shared/types";
 import { Dining, Kds, OrderList } from "./operations";
 import { AddonsCenter } from "./addons-center";
@@ -379,7 +379,7 @@ export function Workspace() {
           <Globe size={17} /> Voir le site public <ArrowUpRight size={16} />
         </Link>
         <Link
-          href={`/commerce/${restaurant}`}
+          href={data.restaurant.industry === "home_assistance" ? `/home-assistance/${restaurant}` : `/commerce/${restaurant}`}
           className="sidebar-profile"
           data-tour="profile"
         >
@@ -387,7 +387,7 @@ export function Workspace() {
           <div>
             <b>{data.user.name}</b>
             <small>
-              {roleLabels[data.user.role]}
+              {businessRoleLabel(data.user.role, data.restaurant.industry)}
               {data.demo ? " · démo" : ""}
             </small>
           </div>

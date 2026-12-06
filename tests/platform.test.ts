@@ -453,3 +453,31 @@ test("parrainage : lien, récompenses, paliers, défi, classement et notificatio
   );
   assert.equal((await board("filleul-1", "parrain-org")).length, 0);
 });
+
+test("7-day trial: no card, private RLS expiry, public access and suspended platform admin", async () => {
+  await db.query("INSERT INTO profiles(id,name,role,email) VALUES('trial30','Essai','OWNER','trial30@example.test')");
+  await db.query("SELECT set_config('app.user_id','trial30',false)");
+  await db.query("SELECT app.bootstrap_organization('trial30-org','Essai','trial30-r','Essai')");
+  await asUser('trial30','trial30-r',async tx => {
+    await tx.query("SELECT app.start_organization_trial('trial30-org')");
+    const state = await one<{days:number;allowed:boolean;card:boolean}>(tx,`SELECT
+      extract(epoch FROM (trial_ends_at-now()))/86400 AS days,
+      app.has_restaurant('trial30-r') AS allowed,
+      app.restaurant_card_required('trial30-r') AS card FROM app.organization_trial('trial30-org')`);
+    assert.equal(Number(state.days),7);
+    assert.equal(state.allowed,true);
+    assert.equal(state.card,false);
+  });
+  await assert.rejects(asUser('trial30','trial30-r', tx => tx.query("SELECT app.start_organization_trial('trial30-org')")),/déjà utilisé/);
+  await db.query("UPDATE app.organization_plans SET trial_started_at=now()-interval '31 days',trial_ends_at=now()-interval '1 day' WHERE organization_id='trial30-org'");
+  await asUser('trial30','trial30-r',async tx => {
+    assert.equal((await one<{allowed:boolean}>(tx,"SELECT app.has_restaurant('trial30-r') AS allowed")).allowed,false);
+    assert.equal((await rows(tx,"SELECT id FROM restaurants WHERE id='trial30-r'")).length,0);
+    await tx.query("SELECT set_config('app.public','true',true)");
+    assert.equal((await one<{allowed:boolean}>(tx,"SELECT app.has_restaurant('trial30-r') AS allowed")).allowed,true);
+  });
+  await db.query("INSERT INTO platform_admins(profile_id) VALUES('trial30')");
+  assert.equal((await one<{allowed:boolean}>(db,"SELECT app.is_platform_admin('trial30') AS allowed")).allowed,true);
+  await db.query("UPDATE profiles SET status='suspended' WHERE id='trial30'");
+  assert.equal((await one<{allowed:boolean}>(db,"SELECT app.is_platform_admin('trial30') AS allowed")).allowed,false);
+});

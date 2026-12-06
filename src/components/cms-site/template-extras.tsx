@@ -61,6 +61,7 @@ export function TemplateExtras({
                   brunch: "Le matin qui fait du bien.",
                   "temps-des-donuts": "Le dernier donut se partage… ou se garde pour le goûter.",
                   burger: "Une vraie faim, un vrai burger.",
+                  "home-assistance": "Chaque personne compte, chaque geste aussi.",
                 }[p.layout]
               }
             </p>

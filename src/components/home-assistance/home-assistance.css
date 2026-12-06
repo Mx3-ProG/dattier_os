@@ -1,0 +1,214 @@
+.home-assistance {
+  --ha-primary: #226b65;
+  display: grid;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1120px;
+  color: var(--text, #213e3b);
+}
+.home-assistance header {
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  background: linear-gradient(120deg, #e6f4f0, #f8f6ef);
+  color: #213e3b;
+  border-radius: 24px;
+}
+.home-assistance h1,
+.home-assistance h2,
+.home-assistance h3 {
+  margin: 0 0 0.75rem;
+}
+.home-assistance p {
+  line-height: 1.65;
+}
+.home-assistance .ha-eyebrow {
+  color: #226b65;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+.home-assistance section {
+  min-width: 0;
+  padding: 1.5rem;
+  border: 1px solid #729d9738;
+  border-radius: 20px;
+  background: var(--surface, #fff);
+}
+.home-assistance section[hidden] {
+  display: none;
+}
+.home-assistance form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+.home-assistance input:not([type="checkbox"]),
+.home-assistance select,
+.home-assistance textarea {
+  padding: 0.7rem;
+  border: 1px solid #729d9766;
+  border-radius: 10px;
+  min-height: 48px;
+  max-width: 100%;
+  background: var(--surface, #fff);
+  color: inherit;
+}
+.home-assistance label {
+  display: grid;
+  gap: 0.4rem;
+}
+.home-assistance button {
+  min-height: 48px;
+  padding: 0.65rem 1rem;
+  border-radius: 12px;
+  border: 1px solid #729d9766;
+  background: #226b65;
+  color: #fff;
+  cursor: pointer;
+}
+.home-assistance button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.home-assistance :focus-visible {
+  outline: 3px solid #d59a45;
+  outline-offset: 3px;
+}
+.home-assistance ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.home-assistance li {
+  padding: 1rem;
+  border: 1px solid #729d9738;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.home-assistance nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.home-assistance nav button {
+  background: transparent;
+  color: inherit;
+}
+.home-assistance nav button[aria-pressed="true"] {
+  background: #226b65;
+  color: #fff;
+}
+.home-assistance .ha-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.home-assistance .ha-status {
+  background: #e6f4f0;
+  color: #226b65;
+  padding: 0.35rem 0.7rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+}
+.home-assistance .ha-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+.home-assistance .ha-metrics a {
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px solid #729d9738;
+  color: inherit;
+  text-decoration: none;
+}
+.home-assistance .ha-metrics b {
+  display: block;
+  font-size: 1.75rem;
+}
+.home-portal {
+  margin: 2rem auto;
+  padding: 1rem;
+}
+@media (max-width: 600px) {
+  .home-assistance form > * {
+    width: 100%;
+  }
+  .home-assistance section {
+    padding: 1rem;
+  }
+}
+.ha-advanced {
+  display: grid;
+  gap: 1.5rem;
+}
+.home-assistance details {
+  padding: 0.8rem 0;
+  border-bottom: 1px solid #729d9738;
+}
+.home-assistance summary {
+  cursor: pointer;
+  min-height: 48px;
+  padding: 0.5rem;
+  font-weight: 600;
+}
+.home-assistance table {
+  width: 100%;
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+.home-assistance td,
+.home-assistance th {
+  padding: 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid #729d9738;
+}
+.ha-slot-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 1rem;
+}
+.ha-preferences-shell {
+  width: 100%;
+}
+.ha-preferences-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  max-width: 1120px;
+  margin: auto;
+}
+.ha-preferences-controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ha-preferences-controls select {
+  min-height: 48px;
+  border: 1px solid #729d9766;
+  border-radius: 10px;
+  padding: 0.5rem;
+  background: var(--surface, #fff);
+  color: inherit;
+}
+.ha-simple .home-assistance {
+  max-width: 800px;
+}
+.ha-simple .home-assistance li {
+  padding: 1.5rem;
+}
+.ha-simple .home-assistance form {
+  display: grid;
+  align-items: stretch;
+}
+.ha-simple .home-assistance :is(input, textarea, select, button) {
+  font-size: inherit;
+}

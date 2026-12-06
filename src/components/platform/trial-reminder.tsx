@@ -28,9 +28,10 @@ export function TrialReminder() {
     }catch(e){setError((e as Error).message);setBusy(false);}
   }
   if(!organization||!eligible)return null;
-  return <Modal title="Vous avez aimé votre version gratuite ?" description="Votre essai de sept jours est terminé. Il est temps de choisir votre abonnement Studio pour continuer." close={()=>setOrganization(null)}>
+  return <Modal title="Vous avez aimé votre version gratuite ?" description="Votre essai de 7 jours est terminé. Il est temps de choisir votre abonnement Studio pour continuer." close={()=>setOrganization(null)}>
     <p>39 € TTC par mois, hors add-ons. Stripe affiche la date du premier prélèvement et les éventuelles réductions avant votre confirmation.</p>
     {error&&<p role="alert">{error}</p>}
+    <p><a href="mailto:contact@studio-os.digital">Activer mon abonnement en nous contactant</a></p>
     <div className="actions"><button disabled={busy} onClick={()=>void checkout()}>M’abonner sur Stripe</button><button disabled={busy} onClick={()=>setOrganization(null)}>Payer plus tard</button></div>
   </Modal>;
 }

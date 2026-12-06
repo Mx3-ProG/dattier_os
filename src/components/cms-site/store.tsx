@@ -186,6 +186,7 @@ export function DonutStore({
     restaurant,
     demo,
     shopEnabled,
+    platformOrigin,
     text: t,
   } = useTenantSite();
   const router = { push: (path: string) => nextRouter.push(href(path)) };
@@ -1398,6 +1399,8 @@ export function DonutStore({
             l’éditeur.
           </p>
         </section>
+      ) : config.theme.presentation?.layout === "home-assistance" ? (
+        <section className="donut-section"><h2>Mon accompagnement à domicile</h2><p>Mes bénéficiaires, mes rendez-vous, mes proches et mes factures.</p><a className="button" href={`${platformOrigin}/home-assistance/${restaurant}`}>Ouvrir mon espace Home Assistance</a></section>
       ) : (
         <CustomerAccount
           onReorder={reorder}

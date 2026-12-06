@@ -895,6 +895,8 @@ test("lot 6 : compteur isolé par établissement, réservé à la finance et san
         await tx.query(
           "INSERT INTO organizations(id,name) VALUES('tenant-other','Autre organisation')",
         );
+        // This test checks financial tenant isolation with an active subscription.
+        await tx.query("UPDATE app.organization_plans SET plan=39 WHERE organization_id='tenant-other'");
         await tx.query(
           "INSERT INTO restaurants(id,name,organization_id) VALUES('tenant-other-site','Autre établissement','tenant-other')",
         );

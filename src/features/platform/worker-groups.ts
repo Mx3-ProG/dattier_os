@@ -8,6 +8,7 @@ export const WORKER_GROUPS = {
   critical: {
     kinds: [
       "stripe_event",
+      "home_payment",
       "stripe_payout",
       "payout_schedule",
       "online_order_timeout",

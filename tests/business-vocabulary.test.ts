@@ -21,3 +21,12 @@ test("module sectors are known business industries", () => {
   for (const definition of moduleRegistry.list())
     for (const industry of definition.industries) assert.ok((industries as readonly string[]).includes(industry));
 });
+
+
+test("Home Assistance utilise les rôles et l’accueil de son métier", async () => {
+  const { businessRoleLabel, businessTerms } = await import("../src/core/tenant/vocabulary");
+  assert.equal(businessRoleLabel("WAITER", "home_assistance"), "Intervenant à domicile");
+  assert.equal(businessRoleLabel("ACCOUNTANT", "home_assistance"), "Comptabilité");
+  assert.equal(businessRoleLabel("CHEF", "restaurant"), "Cuisine");
+  assert.equal(businessTerms("home_assistance").navigation.team, "Intervenants");
+});

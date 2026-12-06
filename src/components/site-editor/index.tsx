@@ -650,15 +650,25 @@ export function SiteEditor({
         demo={demo}
         dirty={dirty}
         back={() => setView("home")}
-        apply={(template, composition) => {
+        apply={async (template, composition) => {
           commit(applySiteTemplate(config, template, composition));
           setPageKey("home");
           setSelected(null);
           setReady(false);
           setView("editor");
-          setNotice(
-            `${template.name} appliqué au brouillon. Personnalisez votre site avant de publier.`,
-          );
+          // Un modèle choisi doit tenir après un rechargement, en démo comme
+          // en production : on enregistre et on publie donc tout de suite.
+          try {
+            await saveDraft();
+            await publish(`Application du modèle « ${template.name} »`);
+            setNotice(
+              `${template.name} appliqué et publié : le site public est à jour.`,
+            );
+          } catch (e) {
+            setNotice(
+              `${template.name} appliqué au brouillon. Personnalisez votre site avant de publier.`,
+            );
+          }
         }}
       />
     );

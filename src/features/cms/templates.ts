@@ -99,6 +99,13 @@ const template = (
 });
 export const siteTemplates: SiteTemplate[] = [
   template(
+    "home-assistance", "Home Assistance", "Aide à domicile",
+    "Un accueil rassurant pour présenter vos prestations, votre équipe et les étapes de l’accompagnement à domicile.",
+    false, "#28594d", "#f4f7f2", "dmSerif", "Votre quotidien, *notre attention.*",
+    ["hero", "about", "faq", "cta", "reviews", "visit", "map", "video", "featuredProducts"],
+    { title: "none", button: "none", card: "sheen", badge: "none" },
+  ),
+  template(
     "bistrot",
     "Le Bistrot",
     "Bistrot & brasserie",
@@ -529,6 +536,11 @@ function templateDefaults(template: SiteTemplate): SiteConfig {
     if (template.id === "temps-des-donuts") {
       for (const section of home.sections) {
         if (section.type === "video" || section.type === "featuredProducts") section.visible = false;
+      }
+    }
+    if (template.id === "home-assistance") {
+      for (const section of home.sections) {
+        if (!template.order.includes(section.type) || section.type === "video" || section.type === "featuredProducts") section.visible = false;
       }
     }
     if (template.id === "collection") applyCollectionPages(next, defaults);

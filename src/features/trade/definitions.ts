@@ -66,8 +66,8 @@ export const tradeCategories = {
   BTP: { id: "metier-btp", position: 41, description: "Chantiers, rapports, devis et matériel pour les entreprises du bâtiment." },
   Coiffure: { id: "metier-coiffure", position: 42, description: "Rendez-vous, fauteuils, fiches clients et produits du salon." },
   Commerce: { id: "metier-commerce", position: 43, description: "Variantes, lots, livraison et relance des paiements non finalisés." },
-  "Aide à la personne": { id: "metier-aide-personne", position: 45, description: "Bénéficiaires, intervenants et interventions à domicile." },
   "Tous métiers": { id: "metier-tous", position: 44, description: "Segments, campagnes et parcours de conversion, quel que soit votre métier." },
+  "Aide à la personne": { id: "metier-aide-personne", position: 45, description: "Bénéficiaires, intervenants et interventions à domicile." },
 } as const satisfies Record<TradeIndustry, { id: string; position: number; description: string }>;
 
 const status = (options: readonly string[], key = "status", label = "Statut"): TradeField => ({
@@ -79,13 +79,6 @@ export const allergenList = [
 ] as const;
 
 export const tradeTools = [
-  {
-    id: "home-operations", name: "Interventions à domicile", industry: "Aide à la personne", category: tradeCategories["Aide à la personne"].id,
-    tagline: "Bénéficiaires, équipe et interventions", permission: "customers",
-    description: "Gère les bénéficiaires, les intervenants et les visites, avec affectation, comptes rendus et validation des durées.",
-    features: ["Dossiers bénéficiaires", "Intervenants", "Affectation sans chevauchement", "Compte rendu et durée validée"],
-    entities: [],
-  },
   // ——— Restauration ———
   {
     id: "kitchen-display", name: "Écran cuisine", industry: "Restauration", category: tradeCategories.Restauration.id,
@@ -393,6 +386,14 @@ export const tradeTools = [
     features: ["Entonnoir visites → commandes et réservations", "Taux de conversion sur 30 jours", "Pages les plus vues", "Tendance jour par jour"],
     entities: [],
   },
+  {
+    id: "home-operations", name: "Interventions à domicile", industry: "Aide à la personne", category: tradeCategories["Aide à la personne"].id,
+    tagline: "Bénéficiaires, équipe et interventions", permission: "customers",
+    description: "Gère les bénéficiaires, les intervenants et les visites, avec affectation, comptes rendus et validation des durées.",
+    features: ["Dossiers bénéficiaires", "Intervenants", "Affectation sans chevauchement", "Compte rendu et durée validée"],
+    entities: [],
+  },
+
 ] as const satisfies readonly TradeTool[];
 
 export type TradeToolId = (typeof tradeTools)[number]["id"];

@@ -47,7 +47,7 @@ const euros = (cents: number) =>
 export const legalOffer = {
   base: `${basePlan} €`,
   extraEstablishment: `${additionalRestaurantPrice} €`,
-  trialDays: 3,
+  trialDays: 7,
   addon: euros(addonMonthlyCents),
   pilotageAddons: Object.entries(pilotageAddonPrices).map(([id, cents]) => ({
     name: addonCatalog.find((a) => a.id === id)?.name ?? id,
