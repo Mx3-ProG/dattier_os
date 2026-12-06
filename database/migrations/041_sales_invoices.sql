@@ -171,10 +171,12 @@ INSERT INTO schema_versions(version) VALUES (41);
 DO $$ BEGIN
  IF to_regclass('public.home_visits') IS NOT NULL
    AND NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='home_visits_invoice_id_fkey' AND conrelid=to_regclass('public.home_visits')) THEN
+   ALTER TABLE public.home_visits ADD COLUMN IF NOT EXISTS invoice_id text;
    ALTER TABLE public.home_visits ADD CONSTRAINT home_visits_invoice_id_fkey FOREIGN KEY(invoice_id) REFERENCES public.fin_invoices(id);
  END IF;
  IF to_regclass('public.home_payments') IS NOT NULL
    AND NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='home_payments_invoice_payment_id_fkey' AND conrelid=to_regclass('public.home_payments')) THEN
+   ALTER TABLE public.home_payments ADD COLUMN IF NOT EXISTS invoice_payment_id text;
    ALTER TABLE public.home_payments ADD CONSTRAINT home_payments_invoice_payment_id_fkey FOREIGN KEY(invoice_payment_id) REFERENCES public.fin_invoice_payments(id);
  END IF;
 END $$;

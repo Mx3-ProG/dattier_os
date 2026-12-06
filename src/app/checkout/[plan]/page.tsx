@@ -4,6 +4,7 @@ import { Gift, Store } from "lucide-react";
 import { cookies } from "next/headers";
 import { plans, referralCookie } from "@/features/platform/pricing";
 import { activePromotion, trialDays } from "@/features/platform/promotion";
+import { planBillingReady } from "@/features/platform/plan-billing";
 import { actor } from "@/infrastructure/auth/session";
 import { demoEnabled, getDb } from "@/infrastructure/database/db";
 import { SubscriptionForm } from "@/components/platform/subscription-form";
