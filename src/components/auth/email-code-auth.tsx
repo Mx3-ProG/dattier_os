@@ -12,7 +12,7 @@ export function EmailCodeAuth({ config, returnTo }: { config: SupabasePublic; re
   const [resendAt, setResendAt] = useState(0);
   async function send() {
     if (Date.now() < resendAt) throw new Error("Patientez une minute avant de demander un nouveau code.");
-    await callAuth(config, "otp", { email: email.trim(), create_user: true });
+    await callAuth(config, "otp", { email: email.trim().toLowerCase(), create_user: true });
     setSent(true);
     setCode("");
     setResendAt(Date.now() + 60_000);
@@ -23,7 +23,7 @@ export function EmailCodeAuth({ config, returnTo }: { config: SupabasePublic; re
     try {
       if (!sent) await send();
       else {
-        const data = await callAuth(config, "verify", { email: email.trim(), token: code.trim(), type: "email" });
+        const data = await callAuth(config, "verify", { email: email.trim().toLowerCase(), token: code.trim(), type: "email" });
         if (!data.access_token) throw new Error("Code invalide ou expiré. Demandez un nouveau code.");
         await openSession(data.access_token, returnTo);
       }
@@ -33,7 +33,7 @@ export function EmailCodeAuth({ config, returnTo }: { config: SupabasePublic; re
   return <>
     <span className="access-label">Votre espace professionnel</span>
     <h1>{sent ? "Entrez votre code" : "Votre e-mail suffit."}</h1>
-    <p>{sent ? `Un code de connexion a été envoyé à ${email}. Vérifiez aussi vos courriers indésirables.` : "Créez votre compte ou retrouvez votre organisation avec un code reçu par e-mail. Aucun mot de passe."}</p>
+    <p>{sent ? `Le code envoyé à ${email.trim()} est valable 10 minutes. Vérifiez aussi vos courriers indésirables.` : "Créez votre compte ou retrouvez votre organisation avec un code reçu par e-mail. Aucun mot de passe."}</p>
     <form onSubmit={submit} className="access-form">
       {!sent ? <label>Adresse e-mail<input type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} disabled={busy} /></label> :
         <label>Code à 6 chiffres<input autoFocus inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} required value={code} onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} disabled={busy} /></label>}
