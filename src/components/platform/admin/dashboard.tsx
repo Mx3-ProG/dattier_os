@@ -20,6 +20,8 @@ import {
   Wrench,
 } from "lucide-react";
 import type { SuperAdminDashboardData } from "@/features/admin/public";
+import { AdminDirectoryPanel } from "./directory";
+import { MaintenancePanel } from "./maintenance";
 import "./admin.css";
 
 export function SuperAdminDashboard() {
@@ -28,8 +30,8 @@ export function SuperAdminDashboard() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<
-    "overview" | "users" | "sites" | "security" | "logs" | "modules"
-  >("overview");
+    "overview" | "accounts" | "users" | "sites" | "security" | "logs" | "modules"
+  >("accounts");
 
   // Filtering states
   const [userSearch, setUserSearch] = useState("");
@@ -249,6 +251,8 @@ export function SuperAdminDashboard() {
         </div>
       </header>
 
+      <MaintenancePanel />
+
       {actionNotice && (
         <div
           role="status"
@@ -397,6 +401,13 @@ export function SuperAdminDashboard() {
           <span>Vue d&apos;ensemble</span>
         </button>
         <button
+          className={`admin-tab-btn ${activeTab === "accounts" ? "active" : ""}`}
+          onClick={() => setActiveTab("accounts")}
+        >
+          <Store size={16} />
+          <span>Comptes & modules</span>
+        </button>
+        <button
           className={`admin-tab-btn ${activeTab === "users" ? "active" : ""}`}
           onClick={() => setActiveTab("users")}
         >
@@ -446,6 +457,8 @@ export function SuperAdminDashboard() {
           <span className="tab-badge">{combinedLogs.length}</span>
         </button>
       </nav>
+
+      {activeTab === "accounts" && <AdminDirectoryPanel />}
 
       {/* ─── TAB 1: Overview ─── */}
       {activeTab === "overview" && (

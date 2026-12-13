@@ -1,0 +1,131 @@
+.maintenance-state {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+.maintenance-state--open {
+  background: #e7f6ec;
+  color: #17603a;
+}
+.maintenance-state--read_only {
+  background: #fdf1dc;
+  color: #6b4204;
+}
+.maintenance-state--closed {
+  background: #fbe6e3;
+  color: #7a1f14;
+}
+.maintenance-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.maintenance-modes {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+.maintenance-modes legend {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.maintenance-modes label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.maintenance-modes label.is-selected {
+  border-color: currentColor;
+  box-shadow: 0 0 0 1px currentColor;
+}
+.maintenance-modes input[type="radio"] {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  min-width: 0;
+  margin: 3px 0 0;
+  padding: 0;
+  accent-color: currentColor;
+}
+.maintenance-modes span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.maintenance-modes small,
+.maintenance-note,
+.maintenance-actions small {
+  color: #64748b;
+  font-size: 12.5px;
+}
+.maintenance-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 640px) {
+  .maintenance-row {
+    grid-template-columns: 1fr;
+  }
+}
+.maintenance-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.maintenance-field input,
+.maintenance-field textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+}
+.maintenance-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.maintenance-actions button {
+  font: inherit;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: 0;
+  background: #1c1b19;
+  color: #fff;
+  cursor: pointer;
+}
+.maintenance-actions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.maintenance-alert,
+.maintenance-ok {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.maintenance-alert {
+  background: #fbe6e3;
+  color: #7a1f14;
+}
+.maintenance-ok {
+  background: #e7f6ec;
+  color: #17603a;
+}

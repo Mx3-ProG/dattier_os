@@ -132,7 +132,29 @@ const migrations: [number, string][] = [
   [197, "193_home_support_context.sql"],
   [198, "194_home_loyalty_bridge.sql"],
   [199, "195_seven_day_trial.sql"],
+  [210, "210_super_admin_console.sql"],
+  [220, "220_platform_maintenance.sql"],
 ];
+/** Versions attendues (001_core compris) : sert à comparer avec schema_versions d'une base réelle. */
+export const expectedMigrations: { version: number; file: string }[] = [
+  { version: 1, file: "001_core.sql" },
+  ...migrations.map(([version, file]) => ({ version, file })),
+];
+export type MigrationInventory = {
+  applied: number[];
+  missing: { version: number; file: string }[];
+  unknown: number[];
+};
+/** Compare les versions enregistrées dans schema_versions avec celles que ce code attend. */
+export function compareMigrations(applied: number[]): MigrationInventory {
+  const known = new Set(expectedMigrations.map((m) => m.version));
+  const done = new Set(applied);
+  return {
+    applied: [...applied].sort((a, b) => a - b),
+    missing: expectedMigrations.filter((m) => !done.has(m.version)),
+    unknown: applied.filter((v) => !known.has(v)).sort((a, b) => a - b),
+  };
+}
 /** Applies every additive migration not yet recorded, inside the caller's transaction. */
 export async function applyMigrations(tx: DB) {
   for (const [version, file] of migrations) {

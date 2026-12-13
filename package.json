@@ -19,6 +19,8 @@
     "demo:snapshot": "node --import tsx scripts/demo-snapshot.ts",
     "worker": "node --import tsx scripts/worker.ts",
     "setup:env": "node --import tsx scripts/setup-env.ts",
+    "db:status": "node --import tsx scripts/migration-status.ts",
+    "maintenance": "node --import tsx scripts/maintenance.ts",
     "test:postgres": "node --import tsx scripts/verify-postgres.ts",
     "test:isolation": "node --import tsx scripts/verify-tenant-isolation.ts",
     "test:load": "node --import tsx scripts/load-platform.ts",

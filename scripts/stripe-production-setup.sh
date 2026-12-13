@@ -4,7 +4,7 @@
 # Asks for one value only: the Stripe live secret key of the STUDIO OS account.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-REF=kaedxrnfrccwsekmbbbv
+REF=${NEW_SUPABASE_REF:-kaedxrnfrccwsekmbbbv}
 SITE=https://www.studio-os.digital
 POOLER=aws-1-eu-west-1.pooler.supabase.com
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT

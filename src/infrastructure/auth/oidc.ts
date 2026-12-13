@@ -164,17 +164,9 @@ export async function establishIdentity(
   const isSuper = isSuperAdminEmail(email);
   await withDatabaseContext({ userId: id }, async () => {
     const db = await getDb();
+    // ensure_profile (SECURITY DEFINER) inscrit aussi les e-mails désignés dans platform_admins :
+    // le rôle applicatif ne peut pas écrire cette table lui-même (RLS).
     await db.query("SELECT app.ensure_profile($1,$2,$3)", [id, name, email]);
-    if (isSuper) {
-      await db.query(
-        "UPDATE profiles SET role='SUPER_ADMIN', status='active' WHERE id=$1",
-        [id],
-      );
-      await db.query(
-        "INSERT INTO platform_admins(profile_id) VALUES($1) ON CONFLICT DO NOTHING",
-        [id],
-      );
-    }
   });
   const role: Role = isSuper ? "SUPER_ADMIN" : "WAITER";
   (await cookies()).set(

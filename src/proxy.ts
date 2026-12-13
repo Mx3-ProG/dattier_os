@@ -10,6 +10,15 @@ import {
   isSitePath,
   NONCE_HEADER,
 } from "@/lib/security/csp";
+import {
+  BYPASS_COOKIE,
+  maintenanceDecision,
+  maintenancePage,
+  RETRY_AFTER_SECONDS,
+  verifyBypassToken,
+  DEFAULT_MESSAGE,
+} from "@/infrastructure/maintenance/policy";
+import { currentMaintenance } from "@/infrastructure/maintenance/state";
 type PageSecurity = { nonce: string; header: string; policy: string } | null;
 /** Request headers forwarded to the app: site and nonce headers are always set by us, never by the client. */
 function forwarded(
@@ -83,9 +92,46 @@ export async function proxy(req: NextRequest) {
   const app = new URL(process.env.APP_URL || "http://localhost:3000");
   const tenantHost = productionEnabled() && host !== app.hostname;
   const security = pageSecurity(req, tenantHost);
-  const response = await route(req, host, app, security);
+  const response =
+    (await maintenance(req, security)) ??
+    (await route(req, host, app, security));
   if (security) response.headers.set(security.header, security.policy);
   return response;
+}
+/** Mode maintenance : avant tout le reste, sur la plateforme comme sur les sites des établissements. */
+async function maintenance(req: NextRequest, security: PageSecurity) {
+  const state = await currentMaintenance();
+  if (state.mode === "open") return null;
+  const bypass = verifyBypassToken(
+    req.cookies.get(BYPASS_COOKIE)?.value,
+    process.env.SESSION_SECRET,
+  );
+  const decision = maintenanceDecision(
+    state.mode,
+    req.method,
+    req.nextUrl.pathname,
+    bypass,
+  );
+  if (decision === "pass") return null;
+  const headers = {
+    "Retry-After": String(RETRY_AFTER_SECONDS),
+    "Cache-Control": "no-store",
+  };
+  if (decision === "page")
+    return new NextResponse(maintenancePage(state, security?.nonce), {
+      status: 503,
+      headers: { ...headers, "Content-Type": "text/html; charset=utf-8" },
+    });
+  return NextResponse.json(
+    {
+      error:
+        state.mode === "read_only"
+          ? "Maintenance en cours : consultation seulement, les modifications sont suspendues quelques minutes."
+          : state.message || DEFAULT_MESSAGE,
+      maintenance: state.mode,
+    },
+    { status: 503, headers },
+  );
 }
 async function route(
   req: NextRequest,

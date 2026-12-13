@@ -1,0 +1,362 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { ExternalLink, Gift, RefreshCw } from "lucide-react";
+import type {
+  AdminDirectory as Directory,
+  DirectoryOrganization,
+  DirectoryRestaurant,
+  GrantableModule,
+} from "@/features/admin/console";
+
+type ModuleState = { active: boolean; source: "admin" | "paid" | "plan" | "legacy" | "free" | null };
+
+function moduleState(m: GrantableModule, r: DirectoryRestaurant, plan: number): ModuleState {
+  const installed = r.installed.includes(m.id);
+  if (m.kind === "plan") return { active: plan >= 39 && installed, source: plan >= 39 ? "plan" : null };
+  if (m.kind === "monthly") {
+    if (r.subscriptions.includes(m.id)) return { active: installed, source: "paid" };
+    const grant = r.grants.find((g) => g.id === m.id);
+    if (grant) return { active: installed, source: grant.source === "admin" ? "admin" : "legacy" };
+    return { active: false, source: null };
+  }
+  const license = r.licenses.find((l) => l.id === m.id && l.status === "active");
+  if (!license) return { active: false, source: null };
+  return {
+    active: installed,
+    source: license.source === "admin" ? "admin" : license.source === "purchase" ? "paid" : "free",
+  };
+}
+
+const sourceLabel: Record<NonNullable<ModuleState["source"]>, string> = {
+  admin: "offert",
+  paid: "payé",
+  plan: "inclus",
+  legacy: "historique",
+  free: "gratuit",
+};
+
+const actionLabel: Record<string, string> = {
+  addon_granted: "Module accordé",
+  addon_withdrawn: "Module retiré",
+  plan_offered: "Plan offert",
+  plan_withdrawn: "Plan retiré",
+  profile_active: "Compte réactivé",
+  profile_suspended: "Compte suspendu",
+};
+
+export function AdminDirectoryPanel() {
+  const [data, setData] = useState<Directory | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+
+  const load = useCallback(async () => {
+    setError(null);
+    try {
+      const res = await fetch("/api/platform/admin?view=directory");
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error?.message || `Erreur HTTP ${res.status}`);
+      setData(json);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Annuaire indisponible.");
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function act(key: string, payload: Record<string, unknown>) {
+    setBusy(key);
+    setNotice(null);
+    try {
+      const res = await fetch("/api/platform/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error?.message || "Action impossible.");
+      setNotice(json.message || "Opération réussie.");
+      await load();
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Action impossible.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const owners = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const a of data?.accounts ?? [])
+      for (const o of a.organizations)
+        map.set(o.id, [...(map.get(o.id) ?? []), `${a.email ?? a.name} (${o.role})`]);
+    return map;
+  }, [data]);
+
+  const organizations = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!data) return [];
+    if (!q) return data.organizations;
+    return data.organizations.filter(
+      (o) =>
+        o.name.toLowerCase().includes(q) ||
+        (owners.get(o.id) ?? []).some((e) => e.toLowerCase().includes(q)) ||
+        o.restaurants.some((r) => r.name.toLowerCase().includes(q)),
+    );
+  }, [data, owners, search]);
+
+  if (error && !data)
+    return (
+      <div className="admin-section">
+        <p role="alert">{error}</p>
+        <button className="btn-admin btn-admin-sm" onClick={() => void load()}>
+          Réessayer
+        </button>
+      </div>
+    );
+  if (!data)
+    return (
+      <div className="admin-section">
+        <p role="status">Chargement des comptes, organisations et établissements…</p>
+      </div>
+    );
+
+  const { migrations } = data;
+
+  return (
+    <div style={{ display: "grid", gap: "20px" }}>
+      <div className="admin-section">
+        <div className="admin-section-head">
+          <h2>État de la base (migrations)</h2>
+          <span className={`admin-status-pill ${migrations.missing.length ? "status-incident" : "status-ok"}`}>
+            {migrations.missing.length ? `${migrations.missing.length} manquante(s)` : "À jour"}
+          </span>
+        </div>
+        <p style={{ fontSize: "13px", color: "#64748b", margin: 0 }}>
+          {migrations.applied.length} version(s) appliquée(s), la plus récente :{" "}
+          {migrations.applied[migrations.applied.length - 1] ?? "aucune"}.
+          {migrations.unknown.length > 0 &&
+            ` Versions inconnues de ce code : ${migrations.unknown.join(", ")}.`}
+        </p>
+        {migrations.missing.length > 0 && (
+          <ul style={{ fontSize: "13px", margin: "8px 0 0", paddingLeft: "18px" }}>
+            {migrations.missing.map((m) => (
+              <li key={m.version}>
+                {m.version} — {m.file}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="admin-section">
+        <div className="admin-toolbar">
+          <input
+            type="text"
+            className="admin-search-input"
+            placeholder="Rechercher une organisation, un e-mail, un établissement…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <button className="btn-admin btn-admin-sm" onClick={() => void load()} disabled={!!busy}>
+            <RefreshCw size={14} /> Actualiser
+          </button>
+        </div>
+        {notice && (
+          <p role="status" style={{ fontSize: "13px", margin: "0 0 12px" }}>
+            {notice}
+          </p>
+        )}
+        <div style={{ display: "grid", gap: "16px" }}>
+          {organizations.map((o) => (
+            <OrganizationCard
+              key={o.id}
+              organization={o}
+              owners={owners.get(o.id) ?? []}
+              modules={data.modules}
+              busy={busy}
+              act={act}
+            />
+          ))}
+          {organizations.length === 0 && <p>Aucune organisation ne correspond.</p>}
+        </div>
+      </div>
+
+      <div className="admin-section">
+        <div className="admin-section-head">
+          <h2>Comptes ({data.accounts.length})</h2>
+        </div>
+        <div className="admin-table-wrapper">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Compte</th>
+                <th>Statut</th>
+                <th>Organisations</th>
+                <th>Établissements</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.accounts.map((a) => (
+                <tr key={a.id}>
+                  <td>
+                    <strong>{a.name}</strong>
+                    <div style={{ fontSize: "12px", color: "#64748b" }}>{a.email}</div>
+                    {a.platformAdmin && <span className="role-chip">Super Admin</span>}
+                  </td>
+                  <td>
+                    <span className={`admin-status-pill ${a.status === "active" ? "status-ok" : "status-incident"}`}>
+                      {a.status === "active" ? "Actif" : "Suspendu"}
+                    </span>
+                  </td>
+                  <td>{a.organizations.map((o) => `${orgName(data.organizations, o.id)} · ${o.role}`).join(", ") || "—"}</td>
+                  <td>
+                    {a.restaurants.map((r) => `${restaurantName(data.organizations, r.id)} · ${r.role}`).join(", ") || "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="admin-section">
+        <div className="admin-section-head">
+          <h2>Journal des gestes Super Admin</h2>
+        </div>
+        {data.journal.length === 0 ? (
+          <p style={{ fontSize: "13px", color: "#64748b" }}>Aucun geste enregistré.</p>
+        ) : (
+          <div className="logs-feed">
+            {data.journal.map((j, i) => (
+              <div className="log-entry" key={`${j.created_at}-${i}`}>
+                <span className="log-time">{new Date(j.created_at).toLocaleString("fr-FR")}</span>
+                <span className="log-tag">{actionLabel[j.action] ?? j.action}</span>
+                <span className="log-msg">
+                  {j.target}
+                  {j.restaurant_id && ` · ${restaurantName(data.organizations, j.restaurant_id)}`}
+                  {!j.restaurant_id && j.organization_id && ` · ${orgName(data.organizations, j.organization_id)}`}
+                  {j.actor_name && ` — ${j.actor_name}`}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function orgName(orgs: DirectoryOrganization[], id: string) {
+  return orgs.find((o) => o.id === id)?.name ?? id;
+}
+function restaurantName(orgs: DirectoryOrganization[], id: string) {
+  for (const o of orgs) {
+    const r = o.restaurants.find((x) => x.id === id);
+    if (r) return r.name;
+  }
+  return id;
+}
+
+function planLabel(o: DirectoryOrganization) {
+  if (o.offeredPlan >= 39) return { text: "Studio offert", cls: "status-ok" };
+  if (o.paidPlan >= 39) return { text: "Studio payé", cls: "status-ok" };
+  if (o.plan >= 39) return { text: "Essai en cours", cls: "status-degraded" };
+  return { text: "Sans plan actif", cls: "status-unconfigured" };
+}
+
+function OrganizationCard({
+  organization: o,
+  owners,
+  modules,
+  busy,
+  act,
+}: {
+  organization: DirectoryOrganization;
+  owners: string[];
+  modules: GrantableModule[];
+  busy: string | null;
+  act: (key: string, payload: Record<string, unknown>) => Promise<void>;
+}) {
+  const plan = planLabel(o);
+  const planKey = `plan:${o.id}`;
+  return (
+    <section className="subsystem-card" aria-label={o.name}>
+      <div className="subsystem-top" style={{ flexWrap: "wrap", gap: "8px" }}>
+        <div>
+          <strong>{o.name}</strong>
+          <div style={{ fontSize: "12px", color: "#64748b" }}>
+            {owners.join(", ") || "Aucun membre"} · créée le {new Date(o.createdAt).toLocaleDateString("fr-FR")}
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+          <span className={`admin-status-pill ${plan.cls}`}>{plan.text}</span>
+          <button
+            className="btn-admin btn-admin-sm"
+            disabled={busy === planKey}
+            onClick={() => void act(planKey, { type: "setPlan", organizationId: o.id, plan: o.offeredPlan >= 39 ? 0 : 39 })}
+          >
+            <Gift size={14} /> {o.offeredPlan >= 39 ? "Retirer l'offre" : "Offrir Studio"}
+          </button>
+        </div>
+      </div>
+      {o.restaurants.length === 0 ? (
+        <p className="subsystem-msg">Aucun établissement : l&apos;inscription n&apos;est pas terminée.</p>
+      ) : (
+        o.restaurants.map((r) => (
+          <div key={r.id} style={{ borderTop: "1px solid #e2e8f0", marginTop: "12px", paddingTop: "12px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+              <div>
+                <strong>{r.name}</strong>{" "}
+                <span style={{ fontSize: "12px", color: "#64748b" }}>
+                  {r.trade ?? "—"} · {r.members} membre(s)
+                </span>
+              </div>
+              <Link
+                href={`/commerce/${encodeURIComponent(r.id)}`}
+                className="btn-admin btn-admin-sm btn-admin-primary"
+                style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
+              >
+                Prendre la main <ExternalLink size={12} />
+              </Link>
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "10px" }}>
+              {modules.map((m) => {
+                const state = moduleState(m, r, o.plan);
+                const key = `addon:${r.id}:${m.id}`;
+                // Un module payé, historique ou gratuit ne se retire pas d'ici : seul un cadeau admin est réversible.
+                const locked = state.active && state.source !== "admin" && state.source !== "plan";
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    className={`admin-status-pill ${state.active ? "status-ok" : "status-unconfigured"}`}
+                    style={{ cursor: locked ? "default" : "pointer", border: "none" }}
+                    disabled={busy === key || locked}
+                    aria-pressed={state.active}
+                    title={
+                      locked
+                        ? `Actif (${sourceLabel[state.source!]}) — non retirable ici`
+                        : state.active
+                          ? "Cliquer pour retirer"
+                          : "Cliquer pour accorder sans paiement"
+                    }
+                    onClick={() => void act(key, { type: "grantAddon", restaurantId: r.id, addon: m.id, granted: !state.active })}
+                  >
+                    {state.active ? "✓ " : "+ "}
+                    {m.name}
+                    {state.source && state.active ? ` · ${sourceLabel[state.source]}` : ""}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))
+      )}
+    </section>
+  );
+}

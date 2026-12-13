@@ -559,7 +559,8 @@ export async function performSuperAdminAction(
     }
 
     const nextStatus = target.status === "active" ? "suspended" : "active";
-    await db.query("UPDATE profiles SET status=$2 WHERE id=$1", [
+    // La RLS ne laisse modifier que son propre profil : passage par la fonction réservée au super admin.
+    await db.query("SELECT app.admin_set_profile_status($1,$2)", [
       action.profileId,
       nextStatus,
     ]);

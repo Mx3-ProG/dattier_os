@@ -1,4 +1,5 @@
 import { TrialReminder } from "@/components/platform/trial-reminder";
+import { MaintenanceBanner } from "@/components/platform/maintenance-banner";
 import { PublicModeProvider } from "@/components/cms-site/public-appearance";
 import Link from "next/link";
 import { ServiceWorkerUpdate } from "@/components/service-worker-update";
@@ -54,6 +55,7 @@ export default async function Layout({
         >
           <AppearanceApplication initial={initial} publicSite={!!site}>
             <ServiceWorkerUpdate />
+            {!site && <MaintenanceBanner />}
             {children}
             {!site && <TrialReminder />}
             {demoEnabled() && (

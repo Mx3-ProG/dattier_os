@@ -11,9 +11,10 @@ add() { # nom valeur
   echo "  ✔ $1"
 }
 
+REF=${NEW_SUPABASE_REF:-kaedxrnfrccwsekmbbbv}
 echo "1/3 Variables publiques"
 add APP_URL "https://www.studio-os.digital"
-add SUPABASE_URL "https://kaedxrnfrccwsekmbbbv.supabase.co"
+add SUPABASE_URL "https://${REF}.supabase.co"
 add SESSION_SECRET "$(openssl rand -base64 48 | tr -d '\n')"
 
 echo
@@ -22,7 +23,7 @@ read -r -p "Clé publiable (Settings → API Keys, commence par sb_publishable_ 
 [[ -n "$KEY" ]] || { echo "Clé manquante."; exit 1; }
 add SUPABASE_PUBLISHABLE_KEY "$KEY"
 echo "Chaîne de connexion du rôle atacuisine_web (voir SQL dans docs/platform/PRODUCTION-CONNEXION-ET-ABONNEMENT.md)"
-echo "Forme : postgresql://atacuisine_web.kaedxrnfrccwsekmbbbv:MDP@aws-0-REGION.pooler.supabase.com:6543/postgres?sslmode=require&uselibpqcompat=true"
+echo "Forme : postgresql://atacuisine_web.${REF}:MOT_DE_PASSE_APP@aws-0-REGION.pooler.supabase.com:6543/postgres?sslmode=require&uselibpqcompat=true"
 read -r -s -p "DATABASE_URL : " DB; echo
 [[ "$DB" == postgresql://* ]] || { echo "Chaîne invalide."; exit 1; }
 [[ "$DB" != *"//postgres."* && "$DB" != *"//postgres:"* ]] || { echo "N'utilisez pas le rôle postgres : l'application le refuse."; exit 1; }
