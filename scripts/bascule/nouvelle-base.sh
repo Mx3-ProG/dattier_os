@@ -58,8 +58,12 @@ for attempt in 1 2 3 4 5 6 7 8; do
 done
 [[ -n "$POOLER" ]] || die "Connexion au pooler impossible (Dashboard → Connect → Transaction pooler pour l'adresse exacte)."
 ok "pooler $POOLER"
-PGPASSWORD="$P_BILL" "$PSQL" -X -tA "host=$POOLER port=6543 dbname=postgres user=atacuisine_billing_web.$REF sslmode=require" -c "select 1" >/dev/null 2>&1 \
-  || die "Le rôle de facturation ne se connecte pas."
+BILL_OK=""
+for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  PGCONNECT_TIMEOUT=8 PGPASSWORD="$P_BILL" "$PSQL" -X -tA "host=$POOLER port=6543 dbname=postgres user=atacuisine_billing_web.$REF sslmode=require" -c "select 1" >/dev/null 2>&1 && BILL_OK=1 && break
+  sleep 10
+done
+[[ -n "$BILL_OK" ]] || die "Le rôle de facturation ne se connecte pas."
 unsafe=$(PGPASSWORD="$P_WEB" "$PSQL" -X -tA "host=$POOLER port=6543 dbname=postgres user=atacuisine_web.$REF sslmode=require" -c \
   "SELECT (rolsuper OR rolbypassrls OR EXISTS(SELECT FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND pg_has_role(current_user,c.relowner,'MEMBER'))) FROM pg_roles WHERE rolname=current_user")
 [[ "$unsafe" == f ]] || die "atacuisine_web a trop de droits : l'application le refuserait."
