@@ -122,7 +122,10 @@ content_path = "./supabase/templates/change-email.html"
 TOML
 export STUDIO_SMTP_PASS="$SMTP_PASS"
 (cd "$WORK" && supabase config push --remote="$REF" --workdir "$WORK" --yes >/dev/null 2>&1) || die "Réglages Auth refusés par Supabase."
-unset STUDIO_SMTP_PASS SMTP_PASS
+unset STUDIO_SMTP_PASS
+# Avec Resend, la même clé sert aussi aux e-mails envoyés par l'application (clients, CRM).
+RESEND_KEY=""; [[ "$SMTP_HOST" == smtp.resend.com && "$SMTP_PASS" == re_* ]] && RESEND_KEY="$SMTP_PASS"
+unset SMTP_PASS
 ok "adresses, code à 6 chiffres (10 min), mots de passe forts, modèles français, SMTP $SMTP_HOST"
 
 # ── 3. Vercel ────────────────────────────────────────────────────────────
@@ -135,7 +138,12 @@ pub=[k.get('api_key') for k in d if (k.get('type')=='publishable' or k.get('name
 print(sorted(pub, key=lambda k: not k.startswith('sb_publishable_'))[0] if pub else '')")
 [[ "$KEY" == sb_publishable_* || "$KEY" == eyJ* ]] || die "Clé publiable introuvable."
 ok "clé publiable du projet récupérée"
-echo "  Vont changer : SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, DATABASE_URL, STUDIO_BILLING_DATABASE_URL."
+EMAIL_FROM=""
+if [[ -n "$RESEND_KEY" ]]; then
+  read -r -p "  Expéditeur des e-mails de l'application [contact@mail.studio-os.digital] : " EMAIL_FROM </dev/tty
+  EMAIL_FROM=${EMAIL_FROM:-contact@mail.studio-os.digital}
+fi
+echo "  Vont changer : SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, DATABASE_URL, STUDIO_BILLING_DATABASE_URL${RESEND_KEY:+, RESEND_API_KEY, EMAIL_FROM}."
 echo "  SESSION_SECRET, Stripe et le reste ne bougent pas. Le site en ligne n'est pas touché avant le prochain déploiement."
 ask "  Appliquer dans Vercel ?" || die "Vercel non modifié. Rôles et Auth sont prêts ; relancer le script pour Vercel."
 add() {
@@ -147,6 +155,10 @@ add SUPABASE_URL "https://$REF.supabase.co"
 add SUPABASE_PUBLISHABLE_KEY "$KEY"
 add DATABASE_URL "postgresql://atacuisine_web.$REF:$P_WEB@$POOLER:6543/postgres?sslmode=require&uselibpqcompat=true"
 add STUDIO_BILLING_DATABASE_URL "postgresql://atacuisine_billing_web.$REF:$P_BILL@$POOLER:6543/postgres?sslmode=require&uselibpqcompat=true"
+if [[ -n "$RESEND_KEY" ]]; then
+  add RESEND_API_KEY "$RESEND_KEY"
+  add EMAIL_FROM "$EMAIL_FROM"
+fi
 echo
 echo "Terminé. Prochaine étape : déployer la branche (push sur main) puis tester $SITE/connexion."
 echo "Retour arrière : vercel rollback (le déploiement actuel garde les anciennes variables)."
