@@ -23,7 +23,7 @@ sql() { supabase db query --remote="$REF" --yes "$@" >/dev/null 2>&1; }
 [[ "$REF" != "$OLD_REF" ]] || die "C'est l'ancienne prod."
 [[ -x "$PSQL" ]] || die "psql 17 manquant : brew install postgresql@17"
 supabase projects list -o json 2>/dev/null | grep -q "\"$REF\"" || die "La CLI Supabase ne voit pas $REF (supabase login sur le bon compte)."
-versions=$(supabase db query --remote="$REF" --read-only "SELECT count(*) AS n FROM schema_versions" 2>/dev/null | grep -oE '"n": [0-9]+' | grep -oE '[0-9]+' || true)
+versions=$(supabase db query --remote="$REF" --read-only --output-format json "SELECT count(*) AS n FROM schema_versions" 2>/dev/null | grep -oE '"n": [0-9]+' | grep -oE '[0-9]+' || true)
 [[ -n "$versions" && "$versions" -gt 100 ]] || die "Le schéma n'est pas installé sur $REF."
 echo "Projet $REF : $versions migrations enregistrées."
 
