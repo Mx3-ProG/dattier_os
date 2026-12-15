@@ -76,7 +76,7 @@ echo "  Envoi des e-mails (codes de connexion). Sans SMTP, seuls les membres du 
 read -r -p "  Serveur SMTP [smtp.resend.com] : " SMTP_HOST </dev/tty; SMTP_HOST=${SMTP_HOST:-smtp.resend.com}
 read -r -p "  Port [465] : " SMTP_PORT </dev/tty; SMTP_PORT=${SMTP_PORT:-465}
 read -r -p "  Identifiant [resend] : " SMTP_USER </dev/tty; SMTP_USER=${SMTP_USER:-resend}
-read -r -p "  Adresse d'expédition [connexion@mail.studio-os.digital] : " SMTP_FROM </dev/tty; SMTP_FROM=${SMTP_FROM:-connexion@mail.studio-os.digital}
+read -r -p "  Adresse d'expédition [contact@studio-os.digital] : " SMTP_FROM </dev/tty; SMTP_FROM=${SMTP_FROM:-contact@studio-os.digital}
 read -r -s -p "  Mot de passe SMTP (clé API Resend re_… si Resend ; rien n'apparaît) : " SMTP_PASS </dev/tty; echo
 [[ -n "$SMTP_PASS" ]] || die "Mot de passe SMTP vide."
 mkdir -p "$WORK/supabase/templates"
@@ -144,8 +144,8 @@ print(sorted(pub, key=lambda k: not k.startswith('sb_publishable_'))[0] if pub e
 ok "clé publiable du projet récupérée"
 EMAIL_FROM=""
 if [[ -n "$RESEND_KEY" ]]; then
-  read -r -p "  Expéditeur des e-mails de l'application [contact@mail.studio-os.digital] : " EMAIL_FROM </dev/tty
-  EMAIL_FROM=${EMAIL_FROM:-contact@mail.studio-os.digital}
+  read -r -p "  Expéditeur des e-mails de l'application [contact@studio-os.digital] : " EMAIL_FROM </dev/tty
+  EMAIL_FROM=${EMAIL_FROM:-contact@studio-os.digital}
 fi
 echo "  Vont changer : SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, DATABASE_URL, STUDIO_BILLING_DATABASE_URL${RESEND_KEY:+, RESEND_API_KEY, EMAIL_FROM}."
 echo "  SESSION_SECRET, Stripe et le reste ne bougent pas. Le site en ligne n'est pas touché avant le prochain déploiement."
