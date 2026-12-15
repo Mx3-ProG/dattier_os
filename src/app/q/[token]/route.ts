@@ -63,7 +63,8 @@ export async function GET(
     );
     response.headers.set("Cache-Control", "no-store");
     return response;
-  } catch {
+  } catch (e) {
+    console.error("[qr] scan failed", e);
     return notFound();
   }
 }
