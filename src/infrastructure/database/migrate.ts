@@ -134,6 +134,7 @@ const migrations: [number, string][] = [
   [199, "195_seven_day_trial.sql"],
   [210, "210_super_admin_console.sql"],
   [220, "220_platform_maintenance.sql"],
+  [221, "221_organization_suspension.sql"],
 ];
 /** Versions attendues (001_core compris) : sert à comparer avec schema_versions d'une base réelle. */
 export const expectedMigrations: { version: number; file: string }[] = [

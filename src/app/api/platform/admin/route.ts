@@ -35,7 +35,7 @@ async function routePOST(req: NextRequest) {
     return json(
       await authenticated(undefined, async (db, user) => {
         const type = (body as { type?: unknown } | null)?.type;
-        if (type === "grantAddon" || type === "setPlan")
+        if (type === "grantAddon" || type === "setPlan" || type === "setOrganizationStatus")
           return performConsoleAction(db, user, consoleActionSchema.parse(body));
         return performSuperAdminAction(db, user, body);
       }),

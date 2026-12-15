@@ -93,6 +93,7 @@ const id = z.string().min(1).max(200);
 export const consoleActionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("grantAddon"), restaurantId: id, addon: slug, granted: z.boolean() }),
   z.object({ type: z.literal("setPlan"), organizationId: id, plan: z.union([z.literal(0), z.literal(39)]) }),
+  z.object({ type: z.literal("setOrganizationStatus"), organizationId: id, status: z.enum(["active", "suspended"]) }),
 ]);
 export type ConsoleAction = z.infer<typeof consoleActionSchema>;
 
@@ -101,6 +102,10 @@ export async function performConsoleAction(db: DB, user: Actor, input: ConsoleAc
   if (input.type === "grantAddon") {
     await db.query("SELECT app.admin_grant_addon($1,$2,$3)", [input.restaurantId, input.addon, input.granted]);
     return { ok: true, message: input.granted ? `Module « ${input.addon} » accordé.` : `Module « ${input.addon} » retiré.` };
+  }
+  if (input.type === "setOrganizationStatus") {
+    await db.query("SELECT app.admin_set_organization_status($1,$2)", [input.organizationId, input.status]);
+    return { ok: true, message: input.status === "suspended" ? "Accès de l'organisation suspendu." : "Accès de l'organisation rétabli." };
   }
   await db.query("SELECT app.admin_set_plan($1,$2)", [input.organizationId, input.plan]);
   return { ok: true, message: input.plan ? "Plan Studio offert." : "Plan offert retiré." };

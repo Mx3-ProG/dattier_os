@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ExternalLink, Gift, RefreshCw } from "lucide-react";
+import { Ban, ExternalLink, Gift, RefreshCw, RotateCcw } from "lucide-react";
 import type {
   AdminDirectory as Directory,
   DirectoryOrganization,
@@ -44,6 +44,8 @@ const actionLabel: Record<string, string> = {
   plan_withdrawn: "Plan retiré",
   profile_active: "Compte réactivé",
   profile_suspended: "Compte suspendu",
+  organization_active: "Organisation rétablie",
+  organization_suspended: "Organisation suspendue",
 };
 
 export function AdminDirectoryPanel() {
@@ -284,6 +286,15 @@ function OrganizationCard({
 }) {
   const plan = planLabel(o);
   const planKey = `plan:${o.id}`;
+  const statusKey = `status:${o.id}`;
+  const suspended = o.status === "suspended";
+  function toggleStatus() {
+    const question = suspended
+      ? `Rétablir l'accès de « ${o.name} » ?`
+      : `Suspendre l'accès de « ${o.name} » ? Ses membres ne pourront plus se connecter à cette organisation et ses sites publics seront hors ligne. Les données sont conservées.`;
+    if (!window.confirm(question)) return;
+    void act(statusKey, { type: "setOrganizationStatus", organizationId: o.id, status: suspended ? "active" : "suspended" });
+  }
   return (
     <section className="subsystem-card" aria-label={o.name}>
       <div className="subsystem-top" style={{ flexWrap: "wrap", gap: "8px" }}>
@@ -294,7 +305,11 @@ function OrganizationCard({
           </div>
         </div>
         <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+          {suspended && <span className="admin-status-pill status-incident">Suspendue</span>}
           <span className={`admin-status-pill ${plan.cls}`}>{plan.text}</span>
+          <button className="btn-admin btn-admin-sm" disabled={busy === statusKey} onClick={toggleStatus}>
+            {suspended ? <RotateCcw size={14} /> : <Ban size={14} />} {suspended ? "Rétablir l'accès" : "Suspendre l'accès"}
+          </button>
           <button
             className="btn-admin btn-admin-sm"
             disabled={busy === planKey}
