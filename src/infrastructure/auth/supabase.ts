@@ -78,3 +78,72 @@ export async function supabaseUser(accessToken: string) {
   );
   return { sub: user.id, email: user.email, name };
 }
+
+/**
+ * Server-only secret key (sb_secret_… or the legacy service_role JWT).
+ * Never exposed to the browser: it bypasses every Supabase Auth rule.
+ */
+export function supabaseSecretKey() {
+  return (
+    process.env.SUPABASE_SECRET_KEY ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    ""
+  );
+}
+
+/**
+ * Creates an e-mail + password account, already confirmed, through the
+ * Supabase Auth admin API. Returns the Supabase user id (the OIDC "sub").
+ */
+export async function supabaseAdminCreateUser(input: {
+  email: string;
+  password: string;
+  name: string;
+}) {
+  if (!supabaseConfigured())
+    throw new Error("Supabase Auth n’est pas configuré sur ce serveur.");
+  const key = supabaseSecretKey();
+  if (!key)
+    throw new Error(
+      "Clé secrète Supabase absente : renseignez SUPABASE_SECRET_KEY côté serveur.",
+    );
+  const headers: Record<string, string> = {
+    apikey: key,
+    "Content-Type": "application/json",
+  };
+  // Legacy service_role keys are JWTs and go in Authorization too; new sb_secret_ keys must not.
+  if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
+  const response = await fetch(`${supabaseIssuer()}/admin/users`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      email: input.email,
+      password: input.password,
+      email_confirm: true,
+      user_metadata: { name: input.name },
+    }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
+  });
+  const data = (await response.json().catch(() => ({}))) as {
+    id?: string;
+    error_code?: string;
+    code?: string | number;
+    msg?: string;
+    message?: string;
+  };
+  if (!response.ok) {
+    const code = String(data.error_code || data.code || "");
+    if (code === "email_exists" || (response.status === 422 && /already/i.test(String(data.msg || data.message))))
+      throw new Error("Un compte existe déjà avec cette adresse e-mail.");
+    if (code === "weak_password")
+      throw new Error("Mot de passe refusé par Supabase : trop faible.");
+    if (response.status === 401 || response.status === 403)
+      throw new Error("Clé secrète Supabase refusée : vérifiez SUPABASE_SECRET_KEY.");
+    throw new Error(
+      `Création du compte impossible (${response.status}${code ? ` · ${code}` : ""}).`,
+    );
+  }
+  if (!data.id) throw new Error("Réponse Supabase inattendue.");
+  return data.id;
+}

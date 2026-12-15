@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import { authenticated, assertOrigin, readBody, json, failure } from "@/features/platform/http";
 import { getSuperAdminDashboard, performSuperAdminAction } from "@/features/admin/service";
 import { adminDirectory, consoleActionSchema, performConsoleAction } from "@/features/admin/console";
+import { createPlatformUser, createUserSchema } from "@/features/admin/create-user";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,6 +38,8 @@ async function routePOST(req: NextRequest) {
         const type = (body as { type?: unknown } | null)?.type;
         if (type === "grantAddon" || type === "setPlan" || type === "setOrganizationStatus")
           return performConsoleAction(db, user, consoleActionSchema.parse(body));
+        if (type === "createUser")
+          return createPlatformUser(db, user, createUserSchema.parse(body));
         return performSuperAdminAction(db, user, body);
       }),
     );

@@ -22,6 +22,7 @@ import {
 import type { SuperAdminDashboardData } from "@/features/admin/public";
 import { AdminDirectoryPanel } from "./directory";
 import { MaintenancePanel } from "./maintenance";
+import { CreateUserForm } from "./create-user";
 import "./admin.css";
 
 export function SuperAdminDashboard() {
@@ -544,6 +545,12 @@ export function SuperAdminDashboard() {
               {filteredUsers.length} utilisateur(s) trouvé(s)
             </div>
           </div>
+          <CreateUserForm
+            onCreated={(message) => {
+              setActionNotice(message);
+              void fetchDashboard(true);
+            }}
+          />
 
           <div className="admin-table-wrapper">
             <table className="admin-table">

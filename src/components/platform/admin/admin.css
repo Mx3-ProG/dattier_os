@@ -485,3 +485,75 @@
   align-items: center;
   gap: 10px;
 }
+
+/* ──────────────── Création d'utilisateur ──────────────── */
+.admin-create-user {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 16px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 10px;
+  background: #f8fafc;
+}
+.admin-create-user-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.admin-create-user-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.admin-create-user-grid label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+.admin-create-user-grid input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color, #cbd5e1);
+  border-radius: 8px;
+  font-size: 13px;
+  background: #fff;
+}
+.admin-create-user-password {
+  position: relative;
+  display: block;
+}
+.admin-create-user-password input {
+  padding-right: 36px;
+}
+.admin-create-user-password button {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: none;
+  color: #64748b;
+  cursor: pointer;
+  padding: 4px;
+}
+.admin-create-user-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: #94a3b8;
+}
+.admin-create-user-rules li.ok {
+  color: #16a34a;
+}
+.admin-create-user-error {
+  margin: 0;
+  font-size: 13px;
+  color: #dc2626;
+}

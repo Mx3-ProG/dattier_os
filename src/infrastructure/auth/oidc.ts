@@ -150,6 +150,10 @@ export async function finishLogin(code: string, state: string) {
   );
   return String(payload.returnTo || "/platform");
 }
+/** Stable profile id for an identity: the same one the first login would create. */
+export const identityProfileId = (issuer: string, sub: string) =>
+  "oidc:" + createHash("sha256").update(`${issuer}\0${sub}`).digest("hex");
+
 /** Opens the signed app session for a verified identity (OIDC or Supabase). */
 export async function establishIdentity(
   issuer: string,
@@ -157,8 +161,7 @@ export async function establishIdentity(
   rawName: string,
   rawEmail: string,
 ) {
-  const id =
-    "oidc:" + createHash("sha256").update(`${issuer}\0${sub}`).digest("hex");
+  const id = identityProfileId(issuer, sub);
   const name = rawName.slice(0, 100) || "Utilisateur",
     email = rawEmail.toLowerCase().slice(0, 150);
   const isSuper = isSuperAdminEmail(email);
