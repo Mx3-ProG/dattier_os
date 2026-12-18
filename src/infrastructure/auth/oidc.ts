@@ -154,7 +154,7 @@ export async function finishLogin(code: string, state: string) {
 export const identityProfileId = (issuer: string, sub: string) =>
   "oidc:" + createHash("sha256").update(`${issuer}\0${sub}`).digest("hex");
 
-async function identitySession(id: string, token: string, op: "open" | "check" | "close") {
+async function identitySession(id: string, token: string, op: "check" | "close") {
   return withDatabaseContext({ userId: id }, async () => {
     const db = await getDb();
     const result = await db.query<{ valid: boolean }>(
@@ -176,18 +176,23 @@ export async function establishIdentity(
   const name = rawName.slice(0, 100) || "Utilisateur",
     email = rawEmail.toLowerCase().slice(0, 150);
   const isSuper = isSuperAdminEmail(email);
-  await withDatabaseContext({ userId: id }, async () => {
-    const db = await getDb();
-    // ensure_profile (SECURITY DEFINER) inscrit aussi les e-mails désignés dans platform_admins :
-    // le rôle applicatif ne peut pas écrire cette table lui-même (RLS).
-    await db.query("SELECT app.ensure_profile($1,$2,$3)", [id, name, email]);
-  });
   const role: Role = isSuper ? "SUPER_ADMIN" : "WAITER";
   const token = await signed(
     { sub: id, name, email, role, issuedAtMs: Date.now(), jti: randomBytes(16).toString("hex") },
     `${identitySessionSeconds}s`,
   );
-  if (!await identitySession(id, token, "open")) throw new Error("Connexion refusée.");
+  // Profile provisioning and session registration must commit together.
+  await withDatabaseContext({ userId: id }, async () => {
+    const db = await getDb();
+    await db.transaction(async tx => {
+      await tx.query("SELECT app.ensure_profile($1,$2,$3)", [id, name, email]);
+      const result = await tx.query<{ valid: boolean }>(
+        "SELECT app.identity_session('open', $1::text, now() + $2::int * interval '1 second') AS valid",
+        [createHash("sha256").update(token).digest("hex"), identitySessionSeconds],
+      );
+      if (!result.rows[0]?.valid) throw new Error("Connexion refusée. Vérifiez le statut du compte.");
+    });
+  });
   (await cookies()).set(cookieName, token, { ...cookieOptions, maxAge: identitySessionSeconds });
   return id;
 }

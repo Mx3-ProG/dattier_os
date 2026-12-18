@@ -63,6 +63,10 @@ export async function callAuth(
   return data;
 }
 
+export class SessionError extends Error {
+  constructor(message: string, readonly status: number) { super(message); }
+}
+
 /** Hands the Supabase access token to the server, which opens the app session. */
 export async function openSession(accessToken: string, returnTo: string) {
   const response = await fetch("/auth/session", {
@@ -71,7 +75,7 @@ export async function openSession(accessToken: string, returnTo: string) {
     body: JSON.stringify({ accessToken, returnTo }),
   });
   const data = (await response.json().catch(() => ({}))) as { returnTo?: string; error?: string };
-  if (!response.ok) throw new Error(data.error || "Connexion impossible pour le moment.");
+  if (!response.ok) throw new SessionError(data.error || "Ouverture de session interrompue.", response.status);
   window.location.assign(data.returnTo || "/platform");
 }
 
