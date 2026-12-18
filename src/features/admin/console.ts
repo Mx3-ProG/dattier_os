@@ -1,3 +1,4 @@
+import { sendEmail } from "@/features/messaging/service";
 import { z } from "zod";
 import { one, type DB } from "@/infrastructure/database/db";
 import type { Actor } from "@/infrastructure/auth/session";
@@ -14,6 +15,7 @@ export type DirectoryAccount = {
   name: string;
   email: string | null;
   status: string;
+  sessions: number;
   platformAdmin: boolean;
   organizations: { id: string; role: string }[];
   restaurants: { id: string; role: string }[];
@@ -23,6 +25,7 @@ export type DirectoryRestaurant = {
   name: string;
   industry: string | null;
   trade: string | null;
+  closed: boolean;
   members: number;
   installed: string[];
   grants: { id: string; source: string }[];
@@ -91,6 +94,10 @@ export async function adminDirectory(db: DB, user: Actor): Promise<AdminDirector
 const slug = z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/);
 const id = z.string().min(1).max(200);
 export const consoleActionSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("invite"), email: z.string().trim().email().max(254) }),
+  z.object({ type: z.literal("disconnect"), profileId: id }),
+  z.object({ type: z.literal("siteAccess"), restaurantId: id, open: z.boolean() }),
+  z.object({ type: z.literal("accessDays"), organizationId: id, days: z.number().int().min(0).max(36500) }),
   z.object({ type: z.literal("grantAddon"), restaurantId: id, addon: slug, granted: z.boolean() }),
   z.object({ type: z.literal("setPlan"), organizationId: id, plan: z.union([z.literal(0), z.literal(39)]) }),
   z.object({ type: z.literal("setOrganizationStatus"), organizationId: id, status: z.enum(["active", "suspended"]) }),
@@ -99,6 +106,26 @@ export type ConsoleAction = z.infer<typeof consoleActionSchema>;
 
 export async function performConsoleAction(db: DB, user: Actor, input: ConsoleAction) {
   await assertSuperAdmin(db, user);
+  if (input.type === "invite") {
+    await db.query("SELECT app.require_platform_admin()");
+    if (!process.env.EMAIL_FROM || !process.env.RESEND_API_KEY) throw new Error("Envoi d’e-mails non configuré.");
+    await sendEmail(input.email, "Invitation à Studio OS",
+      "Bonjour,\n\nVous êtes invité à vous connecter à Studio OS. Ouvrez https://www.studio-os.digital/connexion et demandez votre code avec cette adresse e-mail. Gardez ce code confidentiel.",
+      process.env.EMAIL_FROM);
+    return { ok: true, message: "Invitation transmise au service d’envoi." };
+  }
+  if (input.type === "disconnect") {
+    await db.query("SELECT app.admin_disconnect($1)", [input.profileId]);
+    return { ok: true, message: "Sessions révoquées." };
+  }
+  if (input.type === "siteAccess") {
+    await db.query("SELECT app.admin_site_access($1,$2)", [input.restaurantId, input.open]);
+    return { ok: true, message: input.open ? "Verrou retiré." : "Établissement verrouillé." };
+  }
+  if (input.type === "accessDays") {
+    await db.query("SELECT app.admin_access_days($1,$2)", [input.organizationId, input.days]);
+    return { ok: true, message: input.days ? "Échéance mise à jour." : "Paiement demandé dans l’espace propriétaire." };
+  }
   if (input.type === "grantAddon") {
     await db.query("SELECT app.admin_grant_addon($1,$2,$3)", [input.restaurantId, input.addon, input.granted]);
     return { ok: true, message: input.granted ? `Module « ${input.addon} » accordé.` : `Module « ${input.addon} » retiré.` };

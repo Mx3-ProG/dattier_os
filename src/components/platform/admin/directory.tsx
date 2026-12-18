@@ -38,6 +38,11 @@ const sourceLabel: Record<NonNullable<ModuleState["source"]>, string> = {
 };
 
 const actionLabel: Record<string, string> = {
+  access_until: "Accès gratuit jusqu’au",
+  request_payment: "Paiement demandé",
+  site_open: "Établissement déverrouillé",
+  site_closed: "Établissement verrouillé",
+  disconnect: "Sessions révoquées",
   addon_granted: "Module accordé",
   addon_withdrawn: "Module retiré",
   plan_offered: "Plan offert",
@@ -168,6 +173,16 @@ export function AdminDirectoryPanel() {
             <RefreshCw size={14} /> Actualiser
           </button>
         </div>
+        <form className="admin-toolbar" onSubmit={(event) => {
+          event.preventDefault();
+          const email = new FormData(event.currentTarget).get("email");
+          if (window.confirm(`Envoyer le lien de connexion Studio OS à ${email} ?`))
+            void act("invite", {type:"invite", email});
+        }}>
+          <input className="admin-search-input" type="email" name="email" required maxLength={254} aria-label="Adresse d’invitation" placeholder="Adresse e-mail"/>
+          <button className="btn-admin btn-admin-sm" disabled={!!busy}>Inviter à se connecter</button>
+        </form>
+        <p>Le destinataire demandera son code par e-mail. L’invitation ne donne aucun droit sur un établissement.</p>
         {notice && (
           <p role="status" style={{ fontSize: "13px", margin: "0 0 12px" }}>
             {notice}
@@ -197,7 +212,7 @@ export function AdminDirectoryPanel() {
             <thead>
               <tr>
                 <th>Compte</th>
-                <th>Statut</th>
+                <th>Statut</th><th>Sessions valides</th>
                 <th>Organisations</th>
                 <th>Établissements</th>
               </tr>
@@ -215,6 +230,11 @@ export function AdminDirectoryPanel() {
                       {a.status === "active" ? "Actif" : "Suspendu"}
                     </span>
                   </td>
+                  <td>{a.sessions} {a.sessions > 0 && !a.platformAdmin &&
+                    <button className="btn-admin btn-admin-sm" disabled={!!busy} onClick={() => {
+                      if (window.confirm(`Fermer toutes les sessions de ${a.email || a.name} ?`))
+                        void act(a.id, {type:"disconnect", profileId:a.id});
+                    }}>Déconnecter</button>}</td>
                   <td>{a.organizations.map((o) => `${orgName(data.organizations, o.id)} · ${o.role}`).join(", ") || "—"}</td>
                   <td>
                     {a.restaurants.map((r) => `${restaurantName(data.organizations, r.id)} · ${r.role}`).join(", ") || "—"}
@@ -284,6 +304,7 @@ function OrganizationCard({
   busy: string | null;
   act: (key: string, payload: Record<string, unknown>) => Promise<void>;
 }) {
+  const [days, setDays] = useState("15");
   const plan = planLabel(o);
   const planKey = `plan:${o.id}`;
   const statusKey = `status:${o.id}`;
@@ -312,13 +333,31 @@ function OrganizationCard({
           </button>
           <button
             className="btn-admin btn-admin-sm"
-            disabled={busy === planKey}
+            disabled={!!busy || o.paidPlan > 0 && !o.offeredPlan}
             onClick={() => void act(planKey, { type: "setPlan", organizationId: o.id, plan: o.offeredPlan >= 39 ? 0 : 39 })}
           >
             <Gift size={14} /> {o.offeredPlan >= 39 ? "Retirer l'offre" : "Offrir Studio"}
           </button>
         </div>
       </div>
+      {o.paidPlan > 0 ? <p>Abonnement payé. Les commandes d’accès ne modifient aucun prélèvement Stripe.</p> :
+        <div>
+          <p>{o.offeredPlan ? "Gratuité sans échéance" : o.trialEndsAt ?
+            `Échéance du gratuit · ${new Date(o.trialEndsAt).toLocaleString("fr-FR", {timeZone:"Europe/Paris"})} (Paris)` : "Aucune échéance"}
+            {" · "}Pour toute l’organisation, sans carte. Le délai repart d’aujourd’hui.</p>
+          <form className="admin-toolbar" onSubmit={event => {
+            event.preventDefault();
+            if (window.confirm(`Remplacer la gratuité actuelle de ${o.name} par ${days} jours, puis demander le paiement ?`))
+              void act(planKey, {type:"accessDays", organizationId:o.id, days:Number(days)});
+          }}>
+            <label>Jours gratuits <input type="number" min="1" max="36500" required value={days} onChange={e => setDays(e.target.value)}/></label>
+            <button className="btn-admin btn-admin-sm" disabled={!!busy || suspended}>Fixer le délai</button>
+            <button type="button" className="btn-admin btn-admin-sm" disabled={!!busy || suspended} onClick={() => {
+              if (window.confirm(`Arrêter la gratuité de ${o.name} et demander le paiement dans l’espace propriétaire ? L’accès privé sera bloqué jusqu’à activation. Aucun débit automatique.`))
+                void act(planKey, {type:"accessDays", organizationId:o.id, days:0});
+            }}>{o.plan ? "Demander le paiement" : "Relancer le paiement"}</button>
+          </form>
+        </div>}
       {o.restaurants.length === 0 ? (
         <p className="subsystem-msg">Aucun établissement : l&apos;inscription n&apos;est pas terminée.</p>
       ) : (
@@ -331,13 +370,17 @@ function OrganizationCard({
                   {r.trade ?? "—"} · {r.members} membre(s)
                 </span>
               </div>
-              <Link
+              <button className="btn-admin btn-admin-sm" disabled={!!busy} onClick={() => {
+                if (window.confirm(r.closed ? `Lever le verrou sur ${r.name} ? Les conditions de l’organisation restent applicables.` : `Verrouiller ${r.name}, y compris son accès public ?`))
+                  void act(r.id, {type:"siteAccess", restaurantId:r.id, open:!r.closed});
+              }}>{r.closed ? "Déverrouiller" : "Verrouiller"}</button>
+              {!r.closed && <Link
                 href={`/commerce/${encodeURIComponent(r.id)}`}
                 className="btn-admin btn-admin-sm btn-admin-primary"
                 style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
               >
                 Prendre la main <ExternalLink size={12} />
-              </Link>
+              </Link>}
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "10px" }}>
               {modules.map((m) => {

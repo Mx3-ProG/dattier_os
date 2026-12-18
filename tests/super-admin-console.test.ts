@@ -93,6 +93,32 @@ test("console super admin : annuaire, plan et modules offerts, garde-fous", asyn
     // Plan retiré, suspension d'un compte, super admin protégé.
     await as(ADMIN, (tx) => tx.query("SELECT app.admin_set_plan($1,0)", [created.organization]));
     assert.equal(await value<number>(CLIENT, "SELECT coalesce(app.restaurant_plan($1),0) AS v", [created.restaurant]), 0);
+    const days = (n: number, who = ADMIN) => value(who, "SELECT app.admin_access_days($1,$2) AS v", [created.organization,n]);
+    const reminder = () => value(CLIENT, "SELECT app.claim_billing_reminder() AS v");
+    const access = () => value(CLIENT, "SELECT app.has_restaurant($1) AS v", [created.restaurant]);
+    await assert.rejects(days(15, CLIENT), /Super Admin requis/);
+    await assert.rejects(days(-1), /invalide/);
+    await days(15);
+    assert.equal(await access(), true);
+    assert.equal(await reminder(), null);
+    assert.equal(await value(CLIENT, "SELECT trial_ends_at BETWEEN now()+interval '14 days 23 hours' AND now()+interval '15 days' AS v FROM app.organization_trial($1)", [created.organization]), true);
+    for (const open of [false,true]) {
+      await value(ADMIN, "SELECT app.admin_site_access($1,$2) AS v", [created.restaurant,open]);
+      assert.equal(await access(), open);
+    }
+    await db.query("UPDATE app.organization_plans SET trial_started_at=now()-interval '16 days',trial_ends_at=now()-interval '1 day' WHERE organization_id=$1",[created.organization]);
+    assert.equal(await access(), false);
+    assert.equal(await reminder(), created.organization);
+    assert.equal(await reminder(), null);
+    await days(0);
+    assert.equal(await reminder(), created.organization);
+    await days(0);
+    await value(ADMIN,"SELECT app.admin_set_plan($1,39) AS v",[created.organization]);
+    assert.equal(await reminder(), null);
+    assert.equal(await access(), true);
+    await db.query("INSERT INTO sessions VALUES('fake',$1,now()+interval '1 hour')",[CLIENT]);
+    await value(ADMIN,"SELECT app.admin_disconnect($1) AS v",[CLIENT]);
+    assert.equal((await db.query("SELECT * FROM sessions")).rows.length,0);
     await as(ADMIN, (tx) => tx.query("SELECT app.admin_set_profile_status($1,'suspended')", [CLIENT]));
     assert.equal((await db.query<{ status: string }>("SELECT status FROM profiles WHERE id=$1", [CLIENT])).rows[0].status, "suspended");
     await assert.rejects(as(ADMIN, (tx) => tx.query("SELECT app.admin_set_profile_status($1,'suspended')", [ADMIN])), /protégé/);

@@ -33,6 +33,7 @@ type Overview = {
     requested_plan: number;
     paid_plan: Plan;
     trial_ends_at: string | null;
+    offered: boolean;
     trial_active: boolean;
     cancelled_at: string | null;
     referral_code: string | null;
@@ -213,7 +214,7 @@ export function PlatformHome() {
                     <h2>{r.name}</h2>
                     {r.trade && <p>{r.trade}</p>}
                     <p>Votre activité et votre administration, réunies.</p>
-                    {plan !== 0 && (
+                    {plan > 0 && (
                       <div className="actions">
                         <a
                           className="button"
@@ -242,7 +243,7 @@ export function PlatformHome() {
             {data.organizations.map((o) => {
               const paying = o.paying_referrals ?? 0;
               const price = referralPricing(o.paid_plan, o.seats, paying);
-              const trialActive = o.trial_active;
+              const trialActive = !o.offered && o.trial_active;
               return (
                 <div key={o.id}>
                   <article className="organization-summary">
@@ -259,6 +260,7 @@ export function PlatformHome() {
                           ]
                             .filter(Boolean)
                             .join(" · ")
+                        : o.offered ? "Studio offert · aucun paiement requis"
                         : trialActive
                           ? `Essai gratuit jusqu’au ${new Date(o.trial_ends_at!).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Paris" })} · aucun paiement prélevé`
                           : o.cancelled_at
@@ -281,7 +283,7 @@ export function PlatformHome() {
                               : `Abonnement mensuel actif${o.billing_period_end ? ` · prochain renouvellement le ${new Date(o.billing_period_end).toLocaleDateString("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" })}` : ""}`}
                       </p>
                     )}
-                    {data.promotion && data.billingReady && o.role === "OWNER" && !o.paid_plan && !["active", "trialing", "past_due"].includes(o.billing_status || "") && (
+                    {data.promotion && data.billingReady && o.role === "OWNER" && !o.offered && !o.paid_plan && !["active", "trialing", "past_due"].includes(o.billing_status || "") && (
                       <p className="onboarding-pay">
                         <span>
                           <strong>Black Friday</strong> : {data.promotion.price} € TTC / mois pendant {data.promotion.months} mois au lieu de 39 €,
@@ -289,7 +291,7 @@ export function PlatformHome() {
                         </span>
                       </p>
                     )}
-                    {data.billingReady && o.role === "OWNER" && !o.paid_plan && !["active", "trialing", "past_due"].includes(o.billing_status || "") && (
+                    {data.billingReady && o.role === "OWNER" && !o.offered && !o.paid_plan && !["active", "trialing", "past_due"].includes(o.billing_status || "") && (
                       <button type="button" className="access-primary" disabled={busy} onClick={() => void billing("checkout", o.id)}>
                         {o.trial_active ? "Activer mon abonnement · 39 € TTC / mois" : "S’abonner · 39 € TTC / mois"}
                       </button>

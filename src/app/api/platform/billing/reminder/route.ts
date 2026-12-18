@@ -6,7 +6,11 @@ export const runtime="nodejs";
 export async function POST(req:NextRequest) {
   try {
     await assertOrigin(req);
-    if(!planBillingReady())return json({organization:null});
-    return json(await authenticated(undefined,db=>one<{organization:string|null}>(db,"SELECT app.claim_billing_reminder() AS organization")));
+
+    return json(await authenticated(undefined, async db => ({
+      ...await one<{organization:string|null; name:string|null}>(db,
+        "WITH due AS MATERIALIZED (SELECT app.claim_billing_reminder() AS organization) SELECT due.organization,o.name FROM due LEFT JOIN organizations o ON o.id=due.organization"),
+      billingReady: planBillingReady(),
+    })));
   }catch(e){return failure(e);}
 }

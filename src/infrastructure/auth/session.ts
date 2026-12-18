@@ -103,7 +103,7 @@ export async function actor(): Promise<Actor> {
   }
   const user = await one<Actor & { auth_issued_at: number }>(
     await getDb(),
-    "SELECT p.*,(extract(epoch FROM (s.expires_at-interval '12 hours'))*1000)::float AS auth_issued_at FROM profiles p JOIN sessions s ON s.profile_id=p.id WHERE s.token=$1 AND s.expires_at>now()",
+    "SELECT p.*,(extract(epoch FROM (s.expires_at-interval '12 hours'))*1000)::float AS auth_issued_at FROM profiles p JOIN sessions s ON s.profile_id=p.id WHERE s.token=$1 AND s.expires_at>now() AND p.status='active'",
     [hash(token)],
   );
   await bindActor(user.id, hash(token));

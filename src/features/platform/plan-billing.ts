@@ -71,12 +71,14 @@ async function assertPlanPrice(stripe: Stripe) {
 export async function planCheckout(organization: string) {
   const stripe = planStripe();
   const price = await assertPlanPrice(stripe);
-  const { context, email, previousSession } = await authenticated(undefined, async (db, user) => ({
+  const { context, email, previousSession, offered } = await authenticated(undefined, async (db, user) => ({
     context: await billingContext(db, organization),
+    offered: (await one<{v:boolean}>(db,"SELECT app.studio_offered($1) AS v",[organization])).v,
     email: user.email,
     previousSession: (await one<{id:string|null}>(db,"SELECT app.plan_checkout_session($1) AS id",[organization])).id,
   }));
   if (!context.owner) throw new Error("Abonnement réservé au propriétaire de l’organisation.");
+  if (offered) throw new Error("Studio est déjà offert à cette organisation.");
   if (grantingStatuses.has(context.status))
     throw new Error("Cette organisation a déjà un abonnement en cours.");
   if(previousSession) {

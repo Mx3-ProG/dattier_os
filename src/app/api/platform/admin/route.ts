@@ -36,7 +36,7 @@ async function routePOST(req: NextRequest) {
     return json(
       await authenticated(undefined, async (db, user) => {
         const type = (body as { type?: unknown } | null)?.type;
-        if (type === "grantAddon" || type === "setPlan" || type === "setOrganizationStatus")
+        if (typeof type === "string" && consoleActionSchema.options.some(option => option.shape.type.value === type))
           return performConsoleAction(db, user, consoleActionSchema.parse(body));
         if (type === "createUser")
           return createPlatformUser(db, user, createUserSchema.parse(body));

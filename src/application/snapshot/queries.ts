@@ -27,7 +27,7 @@ export async function trialStatus(db: DB, r: string): Promise<Snapshot["trial"]>
         status: string | null;
       }>(
         db,
-        `SELECT r.organization_id AS organization,b.owner,t.trial_active AS active,t.trial_ends_at AS ends_at,b.status
+        `SELECT r.organization_id AS organization,b.owner,(t.trial_active AND NOT app.studio_offered(r.organization_id)) AS active,t.trial_ends_at AS ends_at,b.status
          FROM restaurants r
          LEFT JOIN LATERAL app.organization_trial(r.organization_id) t ON true
          LEFT JOIN LATERAL app.plan_billing_context(r.organization_id) b ON true
