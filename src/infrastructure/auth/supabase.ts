@@ -72,6 +72,12 @@ export async function supabaseUser(accessToken: string) {
   if (!user.id || !user.email) throw new Error("Connexion refusée.");
   if (!user.email_confirmed_at)
     throw new Error("Confirmez votre adresse e-mail avant de vous connecter.");
+  // Supabase has validated this exact JWT via /user above.
+  const payload = accessToken.split(".")[1];
+  const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+  if (claims.sub !== user.id || !Array.isArray(claims.amr) ||
+      !claims.amr.some((entry: { method?: string }) => entry?.method === "otp"))
+    throw new Error("Connexion refusée. Demandez un code par e-mail.");
   const meta = user.user_metadata ?? {};
   const name = String(
     meta.name || meta.full_name || user.email.split("@")[0] || "Utilisateur",
@@ -92,12 +98,11 @@ export function supabaseSecretKey() {
 }
 
 /**
- * Creates an e-mail + password account, already confirmed, through the
+ * Creates an e-mail account, already confirmed, through the
  * Supabase Auth admin API. Returns the Supabase user id (the OIDC "sub").
  */
 export async function supabaseAdminCreateUser(input: {
   email: string;
-  password: string;
   name: string;
 }) {
   if (!supabaseConfigured())
@@ -118,7 +123,6 @@ export async function supabaseAdminCreateUser(input: {
     headers,
     body: JSON.stringify({
       email: input.email,
-      password: input.password,
       email_confirm: true,
       user_metadata: { name: input.name },
     }),

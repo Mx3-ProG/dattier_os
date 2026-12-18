@@ -17,3 +17,5 @@ CREATE TABLE IF NOT EXISTS auth_two_factor_challenges(
 CREATE INDEX IF NOT EXISTS auth_two_factor_challenges_profile ON auth_two_factor_challenges(profile_id, created_at);
 ALTER TABLE profile_two_factor ENABLE ROW LEVEL SECURITY;
 ALTER TABLE auth_two_factor_challenges ENABLE ROW LEVEL SECURITY;
+
+INSERT INTO schema_versions(version) VALUES(177) ON CONFLICT DO NOTHING;

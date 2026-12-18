@@ -117,7 +117,7 @@ test("aide à la personne : secteur, bénéficiaires isolés, affectation sans c
       await tx.query("SELECT set_config('app.user_id','customer-home',true),set_config('app.restaurant_id','home-r',true)");
       const services=await tx.query<{id:string}>("SELECT id FROM app.home_portal_services('home-r')");
       assert.equal(services.rows[0]?.id,'home-s');
-      const requested=await tx.query<{id:string}>("SELECT app.home_customer_request('home-r','home-b','home-s','2026-12-15T10:00:00Z','2026-12-15T11:00:00Z') AS id");
+      const requested=await tx.query<{id:string}>("SELECT app.home_customer_request('home-r','home-b','home-s',current_date + interval '14 days 10 hours',current_date + interval '14 days 11 hours') AS id");
       assert.ok(requested.rows[0]?.id);
     });
   } finally { await db.close(); }

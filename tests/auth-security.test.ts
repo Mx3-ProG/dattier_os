@@ -70,3 +70,18 @@ test("breach check sends only a 5-character SHA-1 prefix (k-anonymity)", async (
   const down = (async () => { throw new Error("down"); }) as unknown as typeof fetch;
   assert.equal(await pwnedCount("x", down), null);
 });
+
+test("hosted sessions require OTP even for a confirmed account", async (t) => {
+  const { supabaseUser } = await import("../src/infrastructure/auth/supabase");
+  const env = process.env;
+  process.env = { ...env, SUPABASE_URL: "https://example.test", SUPABASE_PUBLISHABLE_KEY: "test" };
+  t.after(() => { process.env = env; });
+  t.mock.method(globalThis, "fetch", async () => Response.json({
+    id: "alice", email: "alice@example.test", email_confirmed_at: "2026-01-01",
+  }));
+  const token = (method: string) => "header." + Buffer.from(JSON.stringify({
+    sub: "alice", amr: [{ method }],
+  })).toString("base64url") + ".signature";
+  await assert.rejects(supabaseUser(token("password")), /refusée/);
+  assert.equal((await supabaseUser(token("otp"))).sub, "alice");
+});

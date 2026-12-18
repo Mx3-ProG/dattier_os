@@ -15,3 +15,5 @@ CREATE POLICY auth_two_factor_challenges_self ON auth_two_factor_challenges
   WITH CHECK (profile_id = app.user_id());
 
 -- Le rôle worker n'a pas besoin d'accéder à ces tables. Pas de policy pour lui.
+
+INSERT INTO schema_versions(version) VALUES(178) ON CONFLICT DO NOTHING;

@@ -12,7 +12,8 @@ ALTER TABLE app.organization_plans
   ADD CONSTRAINT organization_trial_dates CHECK (
     (trial_started_at IS NULL AND trial_ends_at IS NULL)
     OR (trial_started_at IS NOT NULL AND trial_ends_at IN (
-      trial_started_at + interval '3 days', trial_started_at + interval '7 days'))
+      trial_started_at + interval '3 days', trial_started_at + interval '7 days',
+      trial_started_at + interval '30 days'))
   );
 
 CREATE OR REPLACE FUNCTION app.start_organization_trial(oid text) RETURNS timestamptz

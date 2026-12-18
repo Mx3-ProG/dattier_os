@@ -5,19 +5,16 @@ import { withDatabaseContext } from "@/infrastructure/database/context";
 import type { Actor } from "@/infrastructure/auth/session";
 import { identityProfileId } from "@/infrastructure/auth/oidc";
 import { supabaseAdminCreateUser, supabaseIssuer } from "@/infrastructure/auth/supabase";
-import { passwordProblem } from "@/infrastructure/auth/password-policy";
-import { breachedPasswordProblem } from "@/infrastructure/auth/breached-password";
 import { quickEmailCheck } from "@/infrastructure/auth/disposable-email";
 import { assertSuperAdmin } from "./service";
 
-/* Console Super Admin : création d'un compte e-mail + mot de passe.
+/* Console Super Admin : création d'un compte e-mail.
    Le compte est créé confirmé dans Supabase Auth ; la personne se connecte
    ensuite depuis /connexion comme n'importe quel utilisateur. */
 
 export const createUserSchema = z.object({
   type: z.literal("createUser"),
   email: z.string().trim().min(3).max(150),
-  password: z.string().min(1).max(200),
   name: z.string().trim().max(100).optional(),
 });
 
@@ -30,13 +27,9 @@ export async function createPlatformUser(
   const verdict = quickEmailCheck(input.email);
   if (!verdict.ok) throw new Error(verdict.reason);
   const email = verdict.email.toLowerCase();
-  const weak = passwordProblem(input.password, email);
-  if (weak) throw new Error(weak);
-  const breached = await breachedPasswordProblem(input.password);
-  if (breached) throw new Error(breached);
   const name = input.name || email.split("@")[0] || "Utilisateur";
 
-  const sub = await supabaseAdminCreateUser({ email, password: input.password, name });
+  const sub = await supabaseAdminCreateUser({ email, name });
 
   // Profil créé tout de suite pour qu'il apparaisse dans la liste ; la première
   // connexion retombe sur le même identifiant. Un échec ici n'empêche pas la connexion.
