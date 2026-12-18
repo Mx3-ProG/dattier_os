@@ -17,13 +17,13 @@ export function EmailCodeAuth({ config, returnTo }: { config: SupabasePublic; re
     setCode("");
     setResendAt(Date.now() + 60_000);
   }
-  async function submit(event: FormEvent) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true); setError("");
     try {
       if (!sent) await send();
       else {
-        const data = await callAuth(config, "verify", { email: email.trim().toLowerCase(), token: code.trim(), type: "email" });
+        const data = await callAuth(config, "verify", { email: email.trim().toLowerCase(), token: String(new FormData(event.currentTarget).get("otp") ?? "").trim(), type: "email" });
         if (!data.access_token) throw new Error("Code invalide ou expiré. Demandez un nouveau code.");
         await openSession(data.access_token, returnTo);
       }
@@ -35,8 +35,23 @@ export function EmailCodeAuth({ config, returnTo }: { config: SupabasePublic; re
     <h1>{sent ? "Entrez votre code" : "Votre e-mail suffit."}</h1>
     <p>{sent ? `Le code envoyé à ${email.trim()} est valable 10 minutes. Vérifiez aussi vos courriers indésirables.` : "Créez votre compte ou retrouvez votre organisation avec un code reçu par e-mail. Aucun mot de passe."}</p>
     <form onSubmit={submit} className="access-form">
-      {!sent ? <label>Adresse e-mail<input type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} disabled={busy} /></label> :
-        <label>Code à 6 chiffres<input autoFocus inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} required value={code} onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} disabled={busy} /></label>}
+      {!sent ? <label key="email">Adresse e-mail<input name="email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} disabled={busy} /></label> :
+        <label key="otp">Code à 6 chiffres
+          <input
+            autoFocus name="otp" type="text" inputMode="numeric"
+            autoComplete="one-time-code" enterKeyHint="go" spellCheck={false}
+            pattern="[0-9]{6}" minLength={6} maxLength={6} required
+            value={code} disabled={busy}
+            onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            onPaste={e => {
+              const digits = e.clipboardData.getData("text").replace(/[\s-]/g, "");
+              if (/^\d{6}$/.test(digits)) {
+                e.preventDefault();
+                setCode(digits);
+              }
+            }}
+          />
+        </label>}
       {error && <p className="access-error" role="alert">{error}</p>}
       <button className="access-primary" disabled={busy}>{busy ? "Veuillez patienter…" : sent ? "Valider mon accès" : "Recevoir mon code"}</button>
     </form>

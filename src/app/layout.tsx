@@ -15,6 +15,7 @@ import { siteLanguage } from "@/features/seo/server";
 import "./globals.css";
 import "./fonts.css";
 import "./public-site.css";
+import "./mobile-forms.css";
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL || "https://atacuisine.vercel.app"),
   applicationName: "STUDIO S",

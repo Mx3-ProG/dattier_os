@@ -1,0 +1,10 @@
+/* Avoid iOS focus zoom without restricting pinch-to-zoom or desktop forms. */
+@media (any-pointer: coarse) {
+  html body :is(
+    input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="range"],
+      [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]),
+    textarea, select, [contenteditable="true"], [contenteditable=""], [contenteditable="plaintext-only"]
+  ) {
+    font-size: max(16px, 1rem) !important;
+  }
+}
