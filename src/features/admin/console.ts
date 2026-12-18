@@ -1,3 +1,4 @@
+import { accountActions, manageAccount } from "./account";
 import { sendEmail } from "@/features/messaging/service";
 import { z } from "zod";
 import { one, type DB } from "@/infrastructure/database/db";
@@ -16,6 +17,7 @@ export type DirectoryAccount = {
   email: string | null;
   status: string;
   sessions: number;
+  sessionDates?: string[];
   platformAdmin: boolean;
   organizations: { id: string; role: string }[];
   restaurants: { id: string; role: string }[];
@@ -71,6 +73,7 @@ export async function adminDirectory(db: DB, user: Actor): Promise<AdminDirector
     db,
     "SELECT app.admin_directory() AS v",
   )).v;
+  const dates = (await one<{ v: Record<string,string[]> }>(db, "SELECT app.admin_session_dates() AS v")).v;
   const versions = (await one<{ v: number[] }>(db, "SELECT app.admin_schema_versions() AS v")).v;
   const modules: GrantableModule[] = [
     ...addonCatalog.map((a) => ({
@@ -83,7 +86,7 @@ export async function adminDirectory(db: DB, user: Actor): Promise<AdminDirector
       .map((p) => ({ id: p.id, name: p.name, kind: "license" as const })),
   ];
   return {
-    accounts: raw.accounts,
+    accounts: raw.accounts.map(a => ({ ...a, sessions: dates[a.id]?.length ?? 0, sessionDates: dates[a.id] ?? [] })),
     organizations: raw.organizations,
     journal: raw.journal,
     modules,
@@ -94,6 +97,8 @@ export async function adminDirectory(db: DB, user: Actor): Promise<AdminDirector
 const slug = z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/);
 const id = z.string().min(1).max(200);
 export const consoleActionSchema = z.discriminatedUnion("type", [
+  ...accountActions,
+  z.object({ type: z.literal("accountStatus"), profileId: id, status: z.enum(["active","suspended"]) }),
   z.object({ type: z.literal("invite"), email: z.string().trim().email().max(254) }),
   z.object({ type: z.literal("disconnect"), profileId: id }),
   z.object({ type: z.literal("siteAccess"), restaurantId: id, open: z.boolean() }),
@@ -106,6 +111,11 @@ export type ConsoleAction = z.infer<typeof consoleActionSchema>;
 
 export async function performConsoleAction(db: DB, user: Actor, input: ConsoleAction) {
   await assertSuperAdmin(db, user);
+  if (input.type === "rename" || input.type === "provision") return manageAccount(db, input);
+  if (input.type === "accountStatus") {
+    await db.query("SELECT app.admin_set_profile_status($1,$2)", [input.profileId,input.status]);
+    return { ok: true, message: "Statut du compte modifié." };
+  }
   if (input.type === "invite") {
     await db.query("SELECT app.require_platform_admin()");
     if (!process.env.EMAIL_FROM || !process.env.RESEND_API_KEY) throw new Error("Envoi d’e-mails non configuré.");

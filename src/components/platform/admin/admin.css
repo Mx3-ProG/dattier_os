@@ -557,3 +557,15 @@
   font-size: 13px;
   color: #dc2626;
 }
+
+.account-open { background:none; color:inherit; border:0; padding:0; font-weight:700; cursor:pointer }
+.account-open:hover { text-decoration:underline }
+.account-dialog { margin:auto; width:min(820px,96vw); max-height:92dvh; padding:0; border:0; border-radius:18px; color:inherit; background:var(--bg-card,#fff); overflow:auto; overscroll-behavior:contain }
+.account-dialog::backdrop { background:#0f172a88 }
+.account-dialog > header { position:sticky; top:0; z-index:2; justify-content:space-between; padding:16px; background:var(--bg-card,#fff); border-bottom:1px solid #94a3b855 }
+.account-content,.account-group,.account-create,.account-create label { display:grid; gap:12px; min-width:0; grid-template-columns:minmax(0,1fr); overflow-wrap:anywhere }
+.account-content { padding:clamp(12px,3vw,24px) }
+.account-dialog summary { cursor:pointer; font-weight:600 }
+.account-create { margin-top:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); align-items:end }
+.account-create input,.account-create select,.account-dialog .admin-search-input { padding:10px; min-width:0; max-width:100%; border:1px solid #94a3b888; border-radius:8px; background:var(--bg-card,#fff); color:inherit }
+.account-dialog .admin-toolbar { flex-wrap:wrap }

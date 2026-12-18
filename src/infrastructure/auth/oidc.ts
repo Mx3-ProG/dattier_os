@@ -154,6 +154,17 @@ export async function finishLogin(code: string, state: string) {
 export const identityProfileId = (issuer: string, sub: string) =>
   "oidc:" + createHash("sha256").update(`${issuer}\0${sub}`).digest("hex");
 
+async function identitySession(id: string, token: string, op: "open" | "check" | "close") {
+  return withDatabaseContext({ userId: id }, async () => {
+    const db = await getDb();
+    const result = await db.query<{ valid: boolean }>(
+      "SELECT app.identity_session($1,$2,$3) AS valid",
+      [op, createHash("sha256").update(token).digest("hex"), new Date(Date.now() + identitySessionSeconds * 1000).toISOString()],
+    );
+    return result.rows[0]?.valid;
+  });
+}
+
 /** Opens the signed app session for a verified identity (OIDC or Supabase). */
 export async function establishIdentity(
   issuer: string,
@@ -172,14 +183,12 @@ export async function establishIdentity(
     await db.query("SELECT app.ensure_profile($1,$2,$3)", [id, name, email]);
   });
   const role: Role = isSuper ? "SUPER_ADMIN" : "WAITER";
-  (await cookies()).set(
-    cookieName,
-    await signed(
-      { sub: id, name, email, role, issuedAtMs: Date.now() },
-      `${identitySessionSeconds}s`,
-    ),
-    { ...cookieOptions, maxAge: identitySessionSeconds },
+  const token = await signed(
+    { sub: id, name, email, role, issuedAtMs: Date.now(), jti: randomBytes(16).toString("hex") },
+    `${identitySessionSeconds}s`,
   );
+  if (!await identitySession(id, token, "open")) throw new Error("Connexion refusée.");
+  (await cookies()).set(cookieName, token, { ...cookieOptions, maxAge: identitySessionSeconds });
   return id;
 }
 export function oidcConfigured() {
@@ -194,7 +203,7 @@ export async function oidcActor() {
       audience: "atacuisine-web",
       algorithms: ["HS256"],
     });
-    if (!payload.sub) throw new Error();
+    if (!payload.sub || !await identitySession(payload.sub, token, "check")) throw new Error();
     const isSuper = isSuperAdminEmail(String(payload.email));
     const role: Role = isSuper
       ? "SUPER_ADMIN"
@@ -213,6 +222,11 @@ export async function oidcActor() {
 }
 export async function logout() {
   const jar = await cookies();
+  const token = jar.get(cookieName)?.value;
+  if (token) {
+    const current = await oidcActor().catch(() => null);
+    if (current) await identitySession(current.id, token, "close");
+  }
   jar.delete(cookieName);
   jar.delete("atacuisine_session");
   jar.delete("atacuisine_oidc");
