@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
     const verdict = await loginEmailCheck(user.email);
     if (!verdict.ok) return reply({ error: verdict.reason }, 403);
     stage = "session";
-    await establishIdentity(supabaseIssuer(), user.sub, user.name, user.email);
+    await establishIdentity(supabaseIssuer(), user.sub, user.name, user.email, step => { stage = step; });
     return reply({
       returnTo: safeReturnTo(typeof body.returnTo === "string" ? body.returnTo : undefined),
     });

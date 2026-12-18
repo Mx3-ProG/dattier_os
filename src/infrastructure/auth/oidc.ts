@@ -171,21 +171,26 @@ export async function establishIdentity(
   sub: string,
   rawName: string,
   rawEmail: string,
+  mark: (stage: string) => void = () => {},
 ) {
   const id = identityProfileId(issuer, sub);
   const name = rawName.slice(0, 100) || "Utilisateur",
     email = rawEmail.toLowerCase().slice(0, 150);
   const isSuper = isSuperAdminEmail(email);
   const role: Role = isSuper ? "SUPER_ADMIN" : "WAITER";
+  mark("signature");
   const token = await signed(
     { sub: id, name, email, role, issuedAtMs: Date.now(), jti: randomBytes(16).toString("hex") },
     `${identitySessionSeconds}s`,
   );
+  mark("base");
   // Profile provisioning and session registration must commit together.
   await withDatabaseContext({ userId: id }, async () => {
     const db = await getDb();
     await db.transaction(async tx => {
+      mark("profil");
       await tx.query("SELECT app.ensure_profile($1,$2,$3)", [id, name, email]);
+      mark("enregistrement");
       const result = await tx.query<{ valid: boolean }>(
         "SELECT app.identity_session('open', $1::text, now() + $2::int * interval '1 second') AS valid",
         [createHash("sha256").update(token).digest("hex"), identitySessionSeconds],
@@ -193,6 +198,7 @@ export async function establishIdentity(
       if (!result.rows[0]?.valid) throw new Error("Connexion refusée. Vérifiez le statut du compte.");
     });
   });
+  mark("cookie");
   (await cookies()).set(cookieName, token, { ...cookieOptions, maxAge: identitySessionSeconds });
   return id;
 }
