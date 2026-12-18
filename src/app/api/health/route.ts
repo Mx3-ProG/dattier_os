@@ -14,9 +14,9 @@ async function routeGET(req: Request) {
                 has_function_privilege(current_user,to_regprocedure('app.identity_session(text,text,timestamptz)'),'EXECUTE') AS registry`,
       );
       const issue = (process.env.SESSION_SECRET?.length ?? 0) < 32 ? "signature" :
-        !flags.rows[0]?.profile ? "profile" : !flags.rows[0]?.registry ? "registry" : null;
+        !flags.rows[0]?.profile ? "profile" : null;
       if (issue) return NextResponse.json({status:"unavailable", issue}, {status:503,headers:{"Cache-Control":"no-store"}});
-      return NextResponse.json({status:"ok",check:"session"}, {headers:{"Cache-Control":"no-store"}});
+      return NextResponse.json({status:"ok",check:"session", mode:flags.rows[0].registry ? "registered" : "short-lived"}, {headers:{"Cache-Control":"no-store"}});
     }
     return NextResponse.json(
       { status: "ok" },

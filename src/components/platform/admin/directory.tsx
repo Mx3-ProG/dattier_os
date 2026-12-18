@@ -332,7 +332,7 @@ export function AdminDirectoryPanel() {
                       {a.status === "active" ? "Actif" : "Suspendu"}
                     </span>
                   </td>
-                  <td>{a.sessions ?? 0}</td>
+                  <td>{a.sessionDates ? a.sessions : "Indisponible"}</td>
                   <td>
                     {a.organizations
                       .map(
@@ -395,7 +395,7 @@ export function AdminDirectoryPanel() {
                     if (
                       confirm(
                         suspend
-                          ? "Suspendre ce compte et fermer ses sessions ?"
+                          ? "Suspendre l’accès de ce compte ?"
                           : "Réactiver ce compte ?",
                       )
                     )
@@ -413,8 +413,8 @@ export function AdminDirectoryPanel() {
               )}
             </div>
             <section className="subsystem-card">
-              <strong>Sessions valides · {account.sessions}</strong>
-              {!account.sessions && <p>Aucune session active.</p>}
+              <strong>Sessions valides · {account.sessionDates ? account.sessions : "Suivi indisponible"}</strong>
+              {!account.sessionDates ? <p>Sessions temporaires d’une heure. La déconnexion à distance nécessite la migration 224.</p> : !account.sessions && <p>Aucune session active.</p>}
               {account.sessionDates?.map((date, i) => (
                 <p key={i}>
                   Session {i + 1} · expire le{" "}

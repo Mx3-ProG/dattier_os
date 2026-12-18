@@ -73,7 +73,10 @@ export async function adminDirectory(db: DB, user: Actor): Promise<AdminDirector
     db,
     "SELECT app.admin_directory() AS v",
   )).v;
-  const dates = (await one<{ v: Record<string,string[]> }>(db, "SELECT app.admin_session_dates() AS v")).v;
+  const available = (await one<{v:boolean}>(db, `SELECT
+    has_function_privilege(current_user,to_regprocedure('app.identity_session(text,text,timestamptz)'),'EXECUTE')
+    AND has_function_privilege(current_user,to_regprocedure('app.admin_session_dates()'),'EXECUTE') AS v`)).v;
+  const dates = available ? (await one<{ v: Record<string,string[]> }>(db, "SELECT app.admin_session_dates() AS v")).v : null;
   const versions = (await one<{ v: number[] }>(db, "SELECT app.admin_schema_versions() AS v")).v;
   const modules: GrantableModule[] = [
     ...addonCatalog.map((a) => ({
@@ -86,7 +89,7 @@ export async function adminDirectory(db: DB, user: Actor): Promise<AdminDirector
       .map((p) => ({ id: p.id, name: p.name, kind: "license" as const })),
   ];
   return {
-    accounts: raw.accounts.map(a => ({ ...a, sessions: dates[a.id]?.length ?? 0, sessionDates: dates[a.id] ?? [] })),
+    accounts: raw.accounts.map(a => ({ ...a, sessions: dates?.[a.id]?.length ?? 0, sessionDates: dates ? dates[a.id] ?? [] : undefined })),
     organizations: raw.organizations,
     journal: raw.journal,
     modules,
