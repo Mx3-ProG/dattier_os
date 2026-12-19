@@ -203,3 +203,46 @@ test("archives de sécurité : même journée indépendante pour deux établisse
     assert.equal(row.payload[0].message, `Événement ${row.restaurant_id}`);
   }
 });
+
+test("site : dépublication, archivage indépendant, retour hors ligne et restauration", async () => {
+  const cms = website("bernay");
+  const act = (body: object) => app("bernay", async (tx) =>
+    cms.siteAction(tx, await cms.siteScope(tx, owner), body));
+  const move = (from: string, to: string) => act({ op: "visibility", from, to });
+  const visible = () => db.transaction(async (tx) => {
+    await tx.exec("SET LOCAL ROLE atacuisine_app; SET LOCAL app.public='true'; SET LOCAL app.restaurant_id='bernay'");
+    return cms.isOnline(tx);
+  });
+  const state = () => app("bernay", async (tx) => cms.editorState(tx, await cms.siteScope(tx, owner)));
+  const initial = await state();
+  const config = structuredClone(initial.config);
+  config.seo.title = "Première carte";
+  await act({ op: "save", config, revision: initial.revision });
+  await act({ op: "publish", revision: initial.revision + 1 });
+  const published = await state();
+  assert.ok(published.published);
+  assert.equal(await visible(), true);
+  await move("online", "offline");
+  assert.equal(await visible(), false);
+  await assert.rejects(move("online", "archived"), /changé/);
+  config.seo.title = "Nouvelle carte";
+  await act({ op: "save", config, revision: published.revision });
+  await assert.rejects(act({ op: "publish", revision: published.revision + 1 }), /en ligne/);
+  await move("offline", "archived");
+  assert.equal(await visible(), false);
+  assert.equal(await app("atelier", (tx) => website("atelier").isOnline(tx)), true);
+  assert.equal((await db.query<{ archived_at: string | null }>("SELECT archived_at FROM restaurants WHERE id='bernay'")).rows[0].archived_at, null);
+  await assert.rejects(act({ op: "save", config, revision: published.revision + 1 }), /Désarchivez/);
+  await assert.rejects(act({ op: "restore", id: published.published.id }), /Désarchivez/);
+  await assert.rejects(move("archived", "online"), /Désarchivez/);
+  await move("archived", "offline");
+  assert.equal(await visible(), false);
+  await move("offline", "online");
+  assert.equal(await visible(), true);
+  assert.equal((await state()).config.seo.title, "Nouvelle carte");
+  assert.equal((await app("bernay", (tx) => cms.getPublishedConfig(tx))).seo.title, "Première carte");
+  await act({ op: "publish", revision: published.revision + 1 });
+  await act({ op: "restore", id: published.published.id });
+  assert.equal((await state()).config.seo.title, "Première carte");
+  assert.equal((await app("bernay", (tx) => cms.versions(tx)))[0].restored_from, published.published.number);
+});

@@ -108,7 +108,9 @@ export function website(SHOP: string) {
       config.seo.description = defaultConfig().seo.description;
     return config;
   }
+  const visibility = z.enum(["online", "offline", "archived"]);
   type CmsRow = {
+    visibility: z.infer<typeof visibility>;
     draft: unknown;
     draft_revision: number;
     draft_updated_at: string | null;
@@ -122,6 +124,12 @@ export function website(SHOP: string) {
       `SELECT * FROM restaurant_cms WHERE restaurant_id=$1 ${lock ? "FOR UPDATE" : ""}`,
       [SHOP],
     );
+  }
+  async function isOnline(db: DB) {
+    const result = await db.query<{ visibility: string }>(
+      "SELECT visibility FROM restaurant_cms WHERE restaurant_id=$1", [SHOP],
+    );
+    return result.rows[0]?.visibility === "online";
   }
   async function cmsSettings(db: DB): Promise<CmsSettings> {
     return { ...defaultCmsSettings(), ...(await cmsRow(db)).settings };
@@ -227,6 +235,7 @@ export function website(SHOP: string) {
       names.find((n) => n.id === id)?.name ?? id;
     const addons = await siteAddons(db);
     return {
+      visibility: row.visibility,
       role: s.role,
       config: draft,
       revision: row.draft_revision,
@@ -280,6 +289,7 @@ export function website(SHOP: string) {
       revision: z.number().int().min(0),
       summary: z.string().trim().max(300).default(""),
     }),
+    z.object({ op: z.literal("visibility"), from: visibility, to: visibility }),
     z.object({ op: z.literal("restore"), id: z.string().min(1) }),
     z.object({
       op: z.literal("settings"),
@@ -342,7 +352,21 @@ export function website(SHOP: string) {
     const a = actionSchema.parse(raw);
     const row = await cmsRow(db, true);
     const settings: CmsSettings = { ...defaultCmsSettings(), ...row.settings };
+    if (row.visibility === "archived" && a.op !== "visibility")
+      throw new Error("Désarchivez le site avant de le modifier.");
+    if (row.visibility !== "online" && (a.op === "publish" || a.op === "restore"))
+      throw new Error("Remettez le site en ligne avant de publier une version.");
     switch (a.op) {
+      case "visibility": {
+        if (row.visibility !== a.from || a.to === a.from)
+          throw new Error("L’état du site a changé. Rechargez la page.");
+        if (a.from === "archived" && a.to !== "offline")
+          throw new Error("Désarchivez d’abord le site hors ligne.");
+        await db.query("UPDATE restaurant_cms SET visibility=$1 WHERE restaurant_id=$2", [a.to, SHOP]);
+        const label = { online: "remis en ligne", offline: "mis hors ligne", archived: "archivé" };
+        await log(db, SHOP, s.user.id, "Site : " + label[a.to]);
+        return { visibility: a.to };
+      }
       case "save": {
         if (a.revision !== row.draft_revision)
           throw new Error(
@@ -479,6 +503,7 @@ export function website(SHOP: string) {
     }
   }
   return {
+    isOnline,
     siteScope,
     siteAddons,
     parseConfig,

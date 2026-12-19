@@ -34,7 +34,7 @@ async function routePOST(req: NextRequest, c: Context) {
       const cms = website(restaurant);
       return cms.siteAction(db, await cms.siteScope(db, user), body);
     });
-    if (["publish", "restore"].includes(body.op)) {
+    if (["publish", "restore", "visibility"].includes(body.op)) {
       revalidatePath(`/r/${restaurant}`, "layout");
       invalidateSiteCache(restaurant);
     }

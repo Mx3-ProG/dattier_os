@@ -21,7 +21,7 @@ export async function GET(
       getDb().then((db) =>
         db.transaction(async (tx) => {
           await tx.exec("SET LOCAL ROLE atacuisine_app");
-          if ((await restaurantPlan(tx, restaurant)) < 39) notFound();
+          if ((await restaurantPlan(tx, restaurant)) < 39 || !(await website(restaurant).isOnline(tx))) notFound();
           const cms = website(restaurant);
           const config = await cms.getPublishedConfig(tx);
           if (!llmsEnabled(config)) return null;
@@ -66,7 +66,7 @@ export async function GET(
     {
       headers: {
         "Content-Type": "text/markdown; charset=utf-8",
-        "Cache-Control": "public, max-age=0, s-maxage=300",
+        "Cache-Control": "no-store",
         Vary: "Host",
       },
     },

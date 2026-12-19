@@ -52,11 +52,31 @@ export function demoEnabled() {
   );
 }
 export const DEMO_SNAPSHOT = "database/demo-snapshot/studio-demo.tar.gz";
+// Older demo snapshots used 185–194 for the trial and Home Assistance.
+// Only remap the complete legacy sequence, in the same transaction as the upgrade.
+async function migrateDemo(db: PGlite) {
+  await db.transaction(async (tx) => {
+    const { rows } = await tx.query<{ legacy: boolean }>(`
+      SELECT count(*) FILTER (WHERE version BETWEEN 185 AND 194) = 10
+        AND count(*) FILTER (WHERE version >= 195) = 0
+        AND to_regclass('public.home_relative_invitations') IS NOT NULL
+        AND to_regclass('public.home_profile_preferences') IS NOT NULL
+        AND to_regclass('public.home_support_messages') IS NOT NULL
+        AND to_regclass('public.home_visit_promos') IS NOT NULL
+        AND to_regprocedure('app.home_loyalty_state(text)') IS NOT NULL AS legacy
+      FROM schema_versions`);
+    if (rows[0].legacy) {
+      await tx.exec(`UPDATE schema_versions SET version=version+1000 WHERE version BETWEEN 185 AND 194;
+        UPDATE schema_versions SET version=version-996 WHERE version BETWEEN 1185 AND 1194;`);
+    }
+    await applyMigrations(tx);
+  });
+}
 async function openPublicDemo() {
   // Aucun fichier écrit : chaque instance repart de l’instantané, les modifications restent en mémoire.
   const snapshot = await readFile(path.join(process.cwd(), DEMO_SNAPSHOT));
   const db = new PGlite({ loadDataDir: new Blob([snapshot]) });
-  await migrate(db);
+  await migrateDemo(db);
   return new DemoDatabase(db);
 }
 export function productionEnabled() {
@@ -109,7 +129,7 @@ export async function getDb(): Promise<Database> {
           await applyMigrations(tx);
           await seed(tx);
         });
-      } else await migrate(db);
+      } else await migrateDemo(db);
       return new DemoDatabase(db);
     })().catch((error) => {
       globalDb.atacuisineDb = undefined;

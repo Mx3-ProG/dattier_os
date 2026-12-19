@@ -187,12 +187,14 @@ export function TemplatesPanel({
   back,
   dirty = false,
   browseOnly = false,
+  offline = false,
 }: {
   demo: boolean;
   apply: (template: SiteTemplate, composition: boolean) => void;
   back: () => void;
   dirty?: boolean;
   browseOnly?: boolean;
+  offline?: boolean;
 }) {
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
@@ -404,9 +406,10 @@ export function TemplatesPanel({
             </span>
           </label>}
           {!browseOnly && <p className="muted">
-            {selected.id === "collection" && composition
-              ? "La composition ajoute les pages automobile et un inventaire éditable. Votre identité et vos données existantes sont conservées. Le changement reste dans le brouillon."
-              : "Votre identité, vos autres pages et vos données sont conservées. Le changement reste dans le brouillon et peut être annulé."}
+            {selected.id === "collection" && composition && "La composition ajoute les pages automobile et un inventaire éditable. "}
+            Votre identité et vos données sont conservées.{" "}
+            {offline ? "Le site reste hors ligne. Enregistrez le brouillon dans l’éditeur."
+              : "Confirmer ce modèle lance immédiatement son enregistrement et sa publication. Vérifiez le message de confirmation dans l’éditeur."}
           </p>}
           <div className="actions">
             {browseOnly ? <a href="/platform">Créer mon site avec ce catalogue</a> : <Button

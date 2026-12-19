@@ -49,6 +49,7 @@ export function Demo({ returnTo = "/dashboard", shared = false }: { returnTo?: s
         <Store /> STUDIO S
       </Link>
       <BlackFridayBanner />
+      <Link href="/guide#formation-site">Voir les tutoriels vidéo · Mon site web</Link>
       <div className="eyebrow">UN COMMERCE. UNE ÉQUIPE. UN MÊME OUTIL.</div>
       <h1>Entrez dans les coulisses.</h1>
       <p>

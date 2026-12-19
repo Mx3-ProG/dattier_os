@@ -41,11 +41,6 @@ const loadSite = cache(
   async (restaurant: string, raw: string, mode: string, host: string) => {
     const preview = mode === "draft" || /^version:[a-f0-9-]{36}$/.test(mode);
     const cacheable = !preview && mode === "" && !demoEnabled();
-    if (cacheable) {
-      const cached = getSiteCache(restaurant, host, raw, demoEnabled());
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      if (cached) return cached as any;
-    }
     const user = preview ? await actor().catch(() => null) : null;
     if (preview && !user) notFound();
     return withDatabaseContext(
@@ -73,6 +68,13 @@ const loadSite = cache(
           if (statusRow.archived_at || statusRow.org_status === "suspended") notFound();
           const cms = website(restaurant);
           if (preview) await cms.siteScope(db, user!);
+          else if (!(await cms.isOnline(db))) notFound();
+          if (cacheable) {
+            const cached = getSiteCache(restaurant, host, raw, demoEnabled());
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            if (cached) return cached as any;
+          }
+
           const config = preview
             ? mode === "draft"
               ? await cms.getDraftConfig(db)

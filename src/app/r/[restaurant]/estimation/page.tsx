@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { website } from "@/features/cms/service";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb, one } from "@/infrastructure/database/db";
@@ -15,6 +16,7 @@ export default async function Page({ params }: Props) {
   const config = await withDatabaseContext({ restaurantId: restaurant, public: true }, async () =>
     (await getDb()).transaction(async (db) => {
       await db.exec("SET LOCAL ROLE atacuisine_app");
+      if (!(await website(restaurant).isOnline(db))) notFound();
       return one<{ value: { title: string; introduction: string; items: PublicEstimationItem[] } | null }>(
         db, "SELECT app.estimation_public($1) AS value", [restaurant]);
     }),

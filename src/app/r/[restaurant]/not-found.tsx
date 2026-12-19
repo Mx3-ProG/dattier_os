@@ -21,6 +21,7 @@ export default async function SiteNotFoundPage() {
         (await getDb()).transaction(async (db) => {
           await db.exec("SET LOCAL ROLE atacuisine_app");
           const cms = website(restaurant);
+          if (!(await cms.isOnline(db))) return null;
           const config = await cms.getPublishedConfig(db);
           const facts = await seoFacts(db, restaurant);
           const urls = siteUrls({

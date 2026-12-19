@@ -895,6 +895,9 @@ function Center({
               ? "Reprendre la visite"
               : "Visite complète"}
           </button>
+          <Link className="tour-secondary" href="/guide#formation-site" target="_blank">
+            <Play size={15} /> Vidéos · Mon site web
+          </Link>
           <Link className="tour-secondary" href="/guide" target="_blank">
             <BookOpenText size={15} /> Guide écrit
           </Link>

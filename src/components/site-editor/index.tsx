@@ -53,7 +53,9 @@ import { insertDroppedMedia } from "@/features/cms/media-drop";
 import { StudioGuide } from "./guide";
 import type { PreviewMessage } from "../cms-site/store";
 
+type Visibility = "online" | "offline" | "archived";
 type EditorState = {
+  visibility: Visibility;
   role: "OWNER" | "SUPER_ADMIN";
   config: SiteConfig;
   revision: number;
@@ -309,13 +311,14 @@ export function SiteEditor({
       setBusy(false);
     }
   }, [dirty, saveDraft]);
-  async function publish(summary: string) {
+  async function publish(summary: string, saveFirst = false) {
     if (activeWrite.current || !meta) return;
     activeWrite.current = true;
     setBusy(true);
     setError("");
+    setNotice("");
     try {
-      const revision = dirty ? await saveDraft() : meta.revision;
+      const revision = dirty || saveFirst ? await saveDraft() : meta.revision;
       const { number } = await post({
         op: "publish",
         revision,
@@ -632,21 +635,71 @@ export function SiteEditor({
     setPanels("left");
   };
 
-  if (view === "home")
+  const current = meta.visibility;
+  const changeVisibility = async (to: Visibility) => {
+    if (activeWrite.current || !meta) return;
+    const prompt = to === "archived"
+      ? "Archiver uniquement ce site ? Il sera inaccessible et son édition sera suspendue. Vos versions et votre établissement seront conservés."
+      : to === "online"
+        ? "Remettre en ligne la dernière version publique ? Le brouillon restera privé."
+        : current === "archived"
+          ? "Désarchiver le site ? Il restera hors ligne."
+          : "Retirer le site de la vue des visiteurs ? Vous pourrez continuer à modifier le brouillon.";
+    if (!window.confirm(prompt)) return;
+    activeWrite.current = true;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await post({ op: "visibility", from: current, to });
+      setMeta({ ...meta, visibility: to });
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      activeWrite.current = false;
+      setBusy(false);
+    }
+  };
+  const controls = (
+    <section className="card" aria-label="Visibilité du site">
+      <div className="actions">
+        <strong role="status">{current === "online" ? "Site en ligne" : current === "offline" ? "Site hors ligne" : "Site archivé"}</strong>
+        <Button disabled={busy} variant="secondary" onClick={() => void changeVisibility(current === "offline" ? "online" : "offline")}>
+          {current === "archived" ? "Désarchiver hors ligne" : current === "offline" ? "Remettre en ligne" : "Dépublier temporairement"}
+        </Button>
+        {current !== "archived" && (
+          <Button variant="ghost" disabled={busy || dirty} onClick={() => void changeVisibility("archived")}>
+            Archiver le site
+          </Button>
+        )}
+      </div>
+      {dirty && <p>Enregistrez votre brouillon avant d’archiver.</p>}
+      {current === "offline" && <p>Vous pouvez modifier et prévisualiser le brouillon. La remise en ligne réactive la dernière version publique. Publiez ensuite les changements souhaités.</p>}
+      {current === "archived" && <p>Le site, ses versions et son brouillon sont conservés. Désarchivez-le pour reprendre l’édition.</p>}
+    </section>
+  );
+  if (view === "home" || current === "archived")
     return (
-      <SiteHome
-        dirty={dirty}
-        shop={() => setView("shop")}
-        edit={() => {
-          setReady(false);
-          setView("editor");
-        }}
-      />
+      <>
+        {controls}
+        {error && <p role="alert">{error}</p>}
+        {current !== "archived" && (
+          <SiteHome
+            dirty={dirty}
+            shop={() => setView("shop")}
+            edit={() => {
+              setReady(false);
+              setView("editor");
+            }}
+          />
+        )}
+      </>
     );
 
   if (view === "shop")
     return (
       <TemplatesPanel
+        offline={current === "offline"}
         demo={demo}
         dirty={dirty}
         back={() => setView("home")}
@@ -656,18 +709,10 @@ export function SiteEditor({
           setSelected(null);
           setReady(false);
           setView("editor");
-          // Un modèle choisi doit tenir après un rechargement, en démo comme
-          // en production : on enregistre et on publie donc tout de suite.
-          try {
-            await saveDraft();
-            await publish(`Application du modèle « ${template.name} »`);
-            setNotice(
-              `${template.name} appliqué et publié : le site public est à jour.`,
-            );
-          } catch (e) {
-            setNotice(
-              `${template.name} appliqué au brouillon. Personnalisez votre site avant de publier.`,
-            );
+          if (current === "offline") {
+            setNotice("Modèle appliqué hors ligne. Enregistrez votre brouillon.");
+          } else {
+            await publish(`Application du modèle « ${template.name} »`, true);
           }
         }}
       />
@@ -689,6 +734,7 @@ export function SiteEditor({
         }
       }}
     >
+      {controls}
       <div className="studio-editor-heading">
         <div>
           <span className="shop-eyebrow">VOTRE ATELIER DE CRÉATION</span>
@@ -876,7 +922,7 @@ export function SiteEditor({
             Enregistrer
           </Button>
           <Button
-            disabled={busy || (!dirty && !meta.unpublished)}
+            disabled={busy || current !== "online" || (!dirty && !meta.unpublished)}
             onClick={() => setPublishing(true)}
           >
             Publier
@@ -1245,7 +1291,8 @@ export function SiteEditor({
                 context={meta.context}
               />
             )}
-            {tab === "history" && (
+            {tab === "history" && current === "offline" && <p>Remettez le site en ligne pour restaurer une version.</p>}
+            {tab === "history" && current === "online" && (
               <HistoryPanel
                 pageKey={pageKey}
                 dirty={dirty}

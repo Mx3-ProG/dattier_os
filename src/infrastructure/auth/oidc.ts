@@ -154,32 +154,61 @@ export async function finishLogin(code: string, state: string) {
 export const identityProfileId = (issuer: string, sub: string) =>
   "oidc:" + createHash("sha256").update(`${issuer}\0${sub}`).digest("hex");
 
+async function identitySession(id: string, token: string, op: "check" | "close") {
+  return withDatabaseContext({ userId: id }, async () => {
+    const db = await getDb();
+    const result = await db.query<{ valid: boolean }>(
+      "SELECT app.identity_session($1,$2,$3) AS valid",
+      [op, createHash("sha256").update(token).digest("hex"), new Date(Date.now() + identitySessionSeconds * 1000).toISOString()],
+    );
+    return result.rows[0]?.valid;
+  });
+}
+
 /** Opens the signed app session for a verified identity (OIDC or Supabase). */
 export async function establishIdentity(
   issuer: string,
   sub: string,
   rawName: string,
   rawEmail: string,
+  mark: (stage: string) => void = () => {},
 ) {
   const id = identityProfileId(issuer, sub);
   const name = rawName.slice(0, 100) || "Utilisateur",
     email = rawEmail.toLowerCase().slice(0, 150);
   const isSuper = isSuperAdminEmail(email);
-  await withDatabaseContext({ userId: id }, async () => {
-    const db = await getDb();
-    // ensure_profile (SECURITY DEFINER) inscrit aussi les e-mails désignés dans platform_admins :
-    // le rôle applicatif ne peut pas écrire cette table lui-même (RLS).
-    await db.query("SELECT app.ensure_profile($1,$2,$3)", [id, name, email]);
-  });
   const role: Role = isSuper ? "SUPER_ADMIN" : "WAITER";
-  (await cookies()).set(
-    cookieName,
-    await signed(
-      { sub: id, name, email, role, issuedAtMs: Date.now() },
-      `${identitySessionSeconds}s`,
-    ),
-    { ...cookieOptions, maxAge: identitySessionSeconds },
-  );
+  mark("base");
+  const {token, ttl} = await withDatabaseContext({ userId: id }, async () => {
+    const db = await getDb();
+    return db.transaction(async tx => {
+      mark("profil");
+      await tx.query("SELECT app.ensure_profile($1,$2,$3)", [id, name, email]);
+      const access = await tx.query<{active:boolean; registry:boolean | null}>(
+        `SELECT status='active' AS active,
+           has_function_privilege(current_user,to_regprocedure('app.identity_session(text,text,timestamptz)'),'EXECUTE') AS registry
+         FROM profiles WHERE id=$1`, [id]);
+      if (!access.rows[0]?.active) throw new Error("Connexion refusée. Vérifiez le statut du compte.");
+      // Explicitly separate short-lived pre-224 cookies from revocable sessions.
+      const legacy = access.rows[0].registry !== true;
+      const ttl = legacy ? 3600 : identitySessionSeconds;
+      mark("signature");
+      const token = await signed(
+        { sub: id, name, email, role, issuedAtMs: Date.now(), jti: randomBytes(16).toString("hex"), legacy },
+        `${ttl}s`,
+      );
+      if (legacy) return {token, ttl};
+      mark("enregistrement");
+      const result = await tx.query<{ valid: boolean }>(
+        "SELECT app.identity_session('open', $1::text, now() + $2::int * interval '1 second') AS valid",
+        [createHash("sha256").update(token).digest("hex"), identitySessionSeconds],
+      );
+      if (!result.rows[0]?.valid) throw new Error("Connexion refusée. Vérifiez le statut du compte.");
+      return {token, ttl};
+    });
+  });
+  mark("cookie");
+  (await cookies()).set(cookieName, token, { ...cookieOptions, maxAge: ttl });
   return id;
 }
 export function oidcConfigured() {
@@ -194,13 +223,25 @@ export async function oidcActor() {
       audience: "atacuisine-web",
       algorithms: ["HS256"],
     });
-    if (!payload.sub) throw new Error();
+    const id = payload.sub;
+    if (!id) throw new Error();
+    if (payload.legacy === true) {
+      // A revoked registered session must never fall back to this path.
+      const active = await withDatabaseContext({userId:id}, async () =>
+        (await (await getDb()).query(
+          `SELECT 1 FROM profiles WHERE id=$1 AND status='active'
+             AND has_function_privilege(current_user,to_regprocedure('app.identity_session(text,text,timestamptz)'),'EXECUTE') IS NOT TRUE`,
+          [id],
+        )).rows.length === 1);
+      if (!active) throw new Error();
+    } else if (!await identitySession(id, token, "check")) throw new Error();
     const isSuper = isSuperAdminEmail(String(payload.email));
     const role: Role = isSuper
       ? "SUPER_ADMIN"
       : ((payload.role as Role) || "WAITER");
     return {
-      id: payload.sub,
+      id,
+      registered: payload.legacy !== true,
       name: String(payload.name),
       email: String(payload.email),
       authIssuedAt: Number(payload.issuedAtMs || Number(payload.iat) * 1000),
@@ -213,6 +254,11 @@ export async function oidcActor() {
 }
 export async function logout() {
   const jar = await cookies();
+  const token = jar.get(cookieName)?.value;
+  if (token) {
+    const current = await oidcActor().catch(() => null);
+    if (current?.registered) await identitySession(current.id, token, "close");
+  }
   jar.delete(cookieName);
   jar.delete("atacuisine_session");
   jar.delete("atacuisine_oidc");

@@ -28,6 +28,7 @@ async function routeGET(
         database.transaction(async (db) => {
           await db.exec("SET LOCAL ROLE atacuisine_app");
           await requirePlan(db, restaurant, 39);
+          if (!(await website(restaurant).isOnline(db))) return null;
           const config = await website(restaurant).getPublishedConfig(db);
           return JSON.stringify(config).includes(
             `/api/cms/${restaurant}/media/${file}`,

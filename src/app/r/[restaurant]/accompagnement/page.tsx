@@ -1,3 +1,6 @@
+import { website } from "@/features/cms/service";
+import { getDb } from "@/infrastructure/database/db";
+import { withDatabaseContext } from "@/infrastructure/database/context";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { homeCatalog } from "@/features/home-assistance/public";
@@ -9,6 +12,13 @@ export default async function Page({
   params: Promise<{ restaurant: string }>;
 }) {
   const { restaurant } = await params;
+  const online = await withDatabaseContext({ restaurantId: restaurant, public: true }, async () =>
+    (await getDb()).transaction(async (db) => {
+      await db.exec("SET LOCAL ROLE atacuisine_app");
+      return website(restaurant).isOnline(db);
+    }),
+  );
+  if (!online) notFound();
   const catalog = await homeCatalog(restaurant).catch(() => null);
   if (!catalog) notFound();
   return (

@@ -14,12 +14,13 @@ import { type Industry } from "@/features/onboarding/public";
 const text = z.string().trim().min(2).max(150),
   id = z.string().min(1).max(150);
 const industry = z.enum(industries);
-const activity = z.object({
+export const siteActivity = z.object({
   industry,
   trade: z.string().trim().min(2).max(100),
   tradeDetail: z.string().trim().max(300).default(""),
 }).refine((value) => trades[value.industry].includes(value.trade), "Métier inconnu pour ce secteur.")
   .refine((value) => !value.trade.startsWith("Autre") || !!value.tradeDetail, "Précisez votre activité.");
+const activity = siteActivity;
 const answers = z.object({
   teamSize: z.enum(["solo", "2-5", "6-20", "21+"]),
   workflows: z.array(z.enum(workflowChoices)).max(5),
@@ -170,6 +171,11 @@ async function assertActivityAdmin(db: DB, user: Actor, r: string) {
     throw new Error("Administration non autorisée.");
   return u;
 }
+export async function initializeSite(db: DB, site: string, value: z.infer<typeof siteActivity>) {
+  await saveActivity(db, site, value, {});
+  await installFreeTradeTools(db, site, value.industry);
+}
+
 export async function platformPerform(db: DB, user: Actor, raw: unknown) {
   const a = platformAction.parse(raw);
   if (a.action === "onboard") {
@@ -239,8 +245,7 @@ export async function platformPerform(db: DB, user: Actor, raw: unknown) {
       user.id,
       r,
     ]);
-    await saveActivity(db,r,a.activity,{});
-    await installFreeTradeTools(db,r,a.activity.industry);
+    await initializeSite(db, r, a.activity);
     return { restaurant: r };
   }
   if (a.action === "activity") {

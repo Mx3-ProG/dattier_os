@@ -1,5 +1,6 @@
 /* Page /guide : le mode d’emploi écrit de STUDIO S. Même contenu que la
    visite interactive du poste (features/guide/content.ts). */
+import { SiteTraining } from "./site-editor/training";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -168,6 +169,7 @@ export async function GuidePage({
             poste de travail.
           </p>
           <div className="guide-hero-actions">
+            <a className="landing-btn outline" href="#formation-site">Vidéos · Mon site web</a>
             <Link className="landing-btn primary" href={tour("all")}>
               <Play size={17} aria-hidden /> Lancer la visite interactive
             </Link>
@@ -196,6 +198,7 @@ export async function GuidePage({
         <div className="guide-layout">
           <GuideToc items={toc} />
           <div className="guide-body">
+            <SiteTraining />
             <section id="bien-demarrer" className="guide-section">
               <span className="landing-eyebrow">Premier jour</span>
               <h2>Bien démarrer, pas à pas</h2>

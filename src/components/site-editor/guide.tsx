@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SiteTraining } from "./training";
 import { Modal } from "../forms";
 import { Button } from "../ui/button";
 
@@ -48,6 +49,10 @@ export function StudioGuide({
       description={`Étape ${index + 1} sur ${steps.length}`}
       close={close}
     >
+      <details>
+        <summary style={{ cursor: "pointer", fontWeight: 700 }}>Voir les deux tutoriels vidéo</summary>
+        <SiteTraining />
+      </details>
       <section className="site-guide-step" aria-live="polite">
         <h3>{step.title}</h3>
         <p>{step.text}</p>

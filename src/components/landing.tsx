@@ -193,6 +193,7 @@ function Cta({ demoHref, inverse, days, promo }: { demoHref?: string; inverse?: 
       >
         {promo ? `Je m’abonne à ${promo.price} € / mois` : `Essayer gratuitement ${days} jours`} <ArrowUpRight size={16} aria-hidden />
       </Link>
+      <Link className="landing-btn outline" href="/guide#formation-site">Vidéos · Créer mon site</Link>
       <Link className="landing-btn outline" href={demoHref || "/guide"}>
         {demoHref ? "Découvrir comment ça marche" : "Lire le guide"}
       </Link>
